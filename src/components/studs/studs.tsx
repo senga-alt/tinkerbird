@@ -13,6 +13,8 @@ const WATCHED_MS = 60_000;
 /** A frame slower than this is one too many for a phone that could do 60 a second, and for one held to 30 to save its battery. */
 const LATE_MS = 22, LATE_HELD_MS = 42;
 const MOST_PIXELS = 2_600_000;
+/** While the page is being scrolled, the surface holds still and the phone's graphics are left to the scrolling. */
+const SCROLL_MS = 140;
 const STIRS = ["pointerdown", "keydown", "scroll"] as const;
 
 export type StudsProps = {
@@ -63,6 +65,7 @@ class Surface {
   /** Fewer pixels didn't help, so something else sets the speed, such as a battery saver. */
   private held = false;
   private watchedUntil = 0;
+  private scrolledUntil = 0;
   private seen = true;
   private readonly calm = matchMedia("(prefers-reduced-motion: reduce)");
   private readonly watch = new ResizeObserver(() => this.measure(true));
@@ -158,7 +161,11 @@ class Surface {
     this.wake();
   };
 
-  private readonly stir = (): void => { this.watchedUntil = performance.now() + WATCHED_MS; };
+  private readonly stir = (event?: Event): void => {
+    const now = performance.now();
+    this.watchedUntil = now + WATCHED_MS;
+    if (event?.type === "scroll") this.scrolledUntil = now + SCROLL_MS;
+  };
 
   private readonly lost = (event: Event): void => {
     // The phone took the drawing away, often after hours in the background. Start again with a new one.
@@ -188,6 +195,8 @@ class Surface {
     const { props, from, to } = this;
     if (!props || !from || !to || !this.painter || !this.seen) { this.request = 0; return; }
     const turn = this.turnedAt === Infinity ? 0 : this.field.calm ? 1 : Math.min(1, Math.max(0, (now - this.turnedAt) / TURN_MS));
+    // `last` starts over, so everything carries on from where it stopped.
+    if (turn === 1 && now < this.scrolledUntil) { this.last = 0; this.request = requestAnimationFrame(this.frame); return; }
     const only = this.pace === "slow" && turn === 1 && now > this.watchedUntil;
     if (only && this.last && gap < SLOW_MS) { this.request = requestAnimationFrame(this.frame); return; }
     this.last = now;
