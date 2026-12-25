@@ -1,0 +1,26 @@
+"use client";
+
+import Link from "next/link";
+import { useRef } from "react";
+import base from "@/components/counter/counter.module.css";
+import { Studs } from "@/components/studs/studs";
+import { useInView } from "./in-view";
+import css from "./landing.module.css";
+
+export function Closing() {
+  const at = useRef<HTMLElement>(null), seen = useInView(at);
+  return (
+    <section ref={at} aria-label="Open your shop" className={`${base.shell} ${css.surface} ${css.closing}`} data-ground="listening" data-state="start" data-stage="object">
+      {seen && <Studs scene="closing" ground="listening" mood="still" figure={null} sign="stall" part={0} landing={null} />}
+      <div className={base.screen}>
+        <div className={base.region} data-stud="region" aria-hidden="true" />
+        <div className={base.stage} data-stud="hub" />
+        <div className={base.words} data-stud="clear">
+          <h2 className={`${base.headline} ${css.claim}`}>Money should be heard, not seen.</h2>
+          <p className={base.message}>Open a shop on your own phone, then give any spare phone its code. No account, and no app to install.</p>
+        </div>
+        <div className={`${base.buttons} ${css.buttons}`} data-stud="clear"><Link className={base.main} href="/owner">Open your shop</Link></div>
+      </div>
+    </section>
+  );
+}
