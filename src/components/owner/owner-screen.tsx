@@ -28,7 +28,7 @@ export function OwnerScreen({ view, code, typed, onType, onAction }: OwnerScreen
   const mood = ground === "checking" ? "checking" : key === "home" && view.status === "Listening" ? "listening" : key === "opening" || view.status.startsWith("Look") ? "starting" : "still";
 
   return (
-    <div className={`${base.shell} ${css.shell}`} data-ground={ground} data-state={key} data-stage={stage === "home" || stage === "list" ? "list" : "object"} data-owner={stage} data-check={view.picks.length > 1 || undefined} data-beside={view.words !== null || view.picks.length > 1 || undefined} data-live={key === "home" || ground === "checking" || undefined}>
+    <div className={`${base.shell} ${css.shell}`} data-hold={ground === "checking" || undefined} data-ground={ground} data-state={key} data-stage={stage === "home" || stage === "list" ? "list" : "object"} data-owner={stage} data-check={view.picks.length > 1 || undefined} data-beside={view.words !== null || view.picks.length > 1 || undefined} data-live={key === "home" || ground === "checking" || undefined}>
       <Studs scene={`${key}:${tray?.length ?? 0}:${view.rows.length}`} ground={ground} mood={mood} figure={amount} sign={view.sign} part={0} landing={null} />
       <main ref={main} tabIndex={-1} className={base.screen} aria-label={`Your shop, ${view.status}`}>
         <div className={base.region} data-stud="region" aria-hidden="true" />

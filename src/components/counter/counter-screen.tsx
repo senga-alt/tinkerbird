@@ -81,7 +81,7 @@ export function CounterScreen({ view, counter, code, onAction, onKey, onSound, l
   const urgent = ["heard", "short", "extra", "late", "loose", "deaf"].includes(state);
 
   return (
-    <div className={css.shell} data-ground={ground} data-state={state} data-stage={view.stage} data-deaf={view.deaf || undefined}>
+    <div className={css.shell} data-hold={ground !== "asleep" || undefined} data-ground={ground} data-state={state} data-stage={view.stage} data-deaf={view.deaf || undefined}>
       <Studs scene={state} ground={ground} mood={MOODS[state] ?? "still"} figure={amount} sign={view.sign} part={view.part ?? 0} landing={state === "heard" ? tag : null} level={level} />
       <main ref={main} tabIndex={-1} className={css.screen} aria-label={`${counter}, ${view.status}`}>
         <div className={css.region} data-stud="region" aria-hidden="true" />

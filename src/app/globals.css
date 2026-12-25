@@ -68,8 +68,8 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* An accidental pull must not reload a working counter, or it goes silent. */
-  html:has([data-ground]) {
+  /* Pulling down reloads a page, as on any site. Not a working counter, which would go silent, and not while money is moving. */
+  html:has([data-hold]) {
     overscroll-behavior: none;
   }
 

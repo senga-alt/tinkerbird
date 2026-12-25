@@ -26,7 +26,7 @@ export function PayScreen({ view, counter, onAction }: { view: View; counter: st
   const said = [view.headline, view.message, view.detail].filter(Boolean).join(" ");
 
   return (
-    <div className={`${base.shell} ${css.shell}`} data-ground={view.moving ? "checking" : amount ? "listening" : "asleep"} data-state={key} data-stage={list ? "list" : "object"}>
+    <div className={`${base.shell} ${css.shell}`} data-hold={view.moving || undefined} data-ground={view.moving ? "checking" : amount ? "listening" : "asleep"} data-state={key} data-stage={list ? "list" : "object"}>
       <Studs scene={key} ground={view.moving ? "checking" : amount ? "listening" : "asleep"} mood={view.moving ? "checking" : key === "opening" ? "starting" : "still"} figure={amount} sign={view.sign} part={0.4} landing={null} />
       <main ref={main} tabIndex={-1} className={base.screen} aria-label={counter ? `Pay ${counter}, ${view.status}` : view.status}>
         <div className={base.region} data-stud="region" aria-hidden="true" />
