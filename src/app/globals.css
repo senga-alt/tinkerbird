@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/*
+ * Tokens: the only place raw values live. The ground a screen stands on is its state, so each ground has
+ * one meaning everywhere. Contrast against its own words was measured and is at least 7:1.
+ */
+@theme {
+  /* The surface, and what is on it. */
+  --color-graphite: #171d1f; /* listening */
+  --color-landed: #06603a; /* paid and final. Never for buttons, links or decoration */
+  --color-amber: #ffc063; /* don't hand it over yet */
+  --color-ember: #6d1a10; /* can't hear */
+  --color-paper: #fff8ea; /* words on dark */
+  --color-ink: #14100a; /* words on light */
+  --color-paper-quiet: #c9cbc3; /* 7:1 on graphite */
+  --color-key: #3b4648; /* a pressable thing that isn't the main one */
+  --color-white: #ffffff; /* behind codes */
+
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+
+  /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
+  --text-display: clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);
+  --text-display--line-height: 1.08;
+  --text-h1: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
+  --text-h1--line-height: 1.12;
+  --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-h2--line-height: 1.2;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lede--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+
+  /* The names shared components use. */
+  --color-surface: var(--color-graphite);
+  --color-surface-raised: #232b2d;
+  --color-text: var(--color-paper);
+  --color-text-muted: var(--color-paper-quiet);
+  --color-border: #7d8a8a;
+  --color-divider: #333d3f;
+  --color-accent: var(--color-paper);
+  --color-success: #5fe0a0;
+  --color-warning: var(--color-amber);
+  --color-danger: #ff9d8a;
+
+  /* Layout */
+  --container-page: 76rem;
+}
+
+/* The studs and the surface they stand in, for each ground: surface from top to bottom, a resting stud,
+   a stud that sound is passing through, and a raised figure. */
+:root {
+  --stud-asleep-top: #1b2022; --stud-asleep-bottom: #0a0d0e; --stud-asleep-stud: #2a3133; --stud-asleep-wave: #a9a698; --stud-asleep-mark: #fff3dc;
+  --stud-listening-top: #252d2f; --stud-listening-bottom: #0d1112; --stud-listening-stud: #37413f; --stud-listening-wave: #ffe9c4; --stud-listening-mark: #fff3dc;
+  --stud-checking-top: #252d2f; --stud-checking-bottom: #0d1112; --stud-checking-stud: #37413f; --stud-checking-wave: #ffab2e; --stud-checking-mark: #fff3dc;
+  --stud-paid-top: #07643e; --stud-paid-bottom: #02412a; --stud-paid-stud: #055535; --stud-paid-wave: #35e595; --stud-paid-mark: #ffffff;
+  --stud-stop-top: #ffcd80; --stud-stop-bottom: #f7ac3f; --stud-stop-stud: #ffc970; --stud-stop-wave: #fff3d6; --stud-stop-mark: #3f2b12; --stud-stop-depth: 0.3;
+  --stud-deaf-top: #7a2014; --stud-deaf-bottom: #3d0d07; --stud-deaf-stud: #5c170d; --stud-deaf-wave: #ff9d8a; --stud-deaf-mark: #ffe9d2;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* An accidental pull must not reload a working counter, or it goes silent. */
+  html:has([data-ground]) {
+    overscroll-behavior: none;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* Inputs at 16 px, or iOS zooms the page on focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 100%);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

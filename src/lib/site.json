@@ -1,0 +1,6 @@
+{
+  "name": "Tinkerbird",
+  "thesis": "A spare phone says when your USDT has really landed. It can't spend it, and the chain can't say whose it is.",
+  "lede": "Each shop counter gets its own address and its own listening key. The phone reads BNB Chain, checks every payment meant for it, and says the amount out loud with a word made for that sale. A fake receipt gets silence.",
+  "themeColor": "#252d2f"
+}
