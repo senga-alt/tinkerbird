@@ -86,6 +86,7 @@ export function CounterDemo() {
   // The kit is large. It is fetched once the page is quiet, so the first tap doesn't wait for it.
   useEffect(() => {
     const load = () => { void kit(); for (const clip of ["call", "en/5-cents", "en/ukulele"]) void fetch(`/voice/${clip}.m4a`).catch(() => {}); };
+    (voice.current ??= new VoicePlayer()).warm();
     const timer = setTimeout(load, 2500);
     return () => { clearTimeout(timer); turn.current = -1; };
   }, []);

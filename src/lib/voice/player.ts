@@ -60,17 +60,27 @@ export class VoicePlayer {
       window.speechSynthesis.speak(blank);
     }
     if (typeof AudioContext === "undefined") return false;
-    if (!this.context || this.context.state === "closed") {
-      this.context = new AudioContext({ latencyHint: "interactive" });
-      this.meter = this.context.createAnalyser();
-      this.meter.fftSize = this.samples.length;
-      this.meter.connect(this.context.destination);
-    }
-    const silence = this.context.createBufferSource();
-    silence.buffer = this.context.createBuffer(1, 1, this.context.sampleRate);
-    silence.connect(this.context.destination);
+    const context = this.open();
+    const silence = context.createBufferSource();
+    silence.buffer = context.createBuffer(1, 1, context.sampleRate);
+    silence.connect(context.destination);
     silence.start();
     return this.wake();
+  }
+
+  /**
+   * Opens the phone's sound without making any. It can hold everything up for a fifth of a second, so it is done before
+   * anybody watches, not in the tap. `unlock()` still has to follow.
+   */
+  warm(): void { if (typeof AudioContext !== "undefined") this.open(); }
+
+  private open(): AudioContext {
+    if (this.context && this.context.state !== "closed") return this.context;
+    this.context = new AudioContext({ latencyHint: "interactive" });
+    this.meter = this.context.createAnalyser();
+    this.meter.fftSize = this.samples.length;
+    this.meter.connect(this.context.destination);
+    return this.context;
   }
 
   private loud = 0;

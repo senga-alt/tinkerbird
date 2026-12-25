@@ -43,6 +43,7 @@ export async function boot({ name, key }: Pairing) {
   // Ask the browser not to clear the shop's records when space runs low. It may say no.
   void navigator.storage?.persist?.().catch(() => false);
   const voice = new VoicePlayer();
+  voice.warm();
   const session = createSession({ name, key, address, book, voice, hear: listen, beat: createPulse(), shut: isPaused });
   return { session, level: () => voice.level(), close: () => { session.stop(); book.close(); } };
 }
