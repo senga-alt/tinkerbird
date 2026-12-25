@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lampward } from "./paint";
 import { CHANNELS, pitchFor, StudField, type Layout, type Mood } from "./field";
 
 const layout: Layout = { width: 390, height: 844, pitch: 6.5, region: { x: 0, y: 60, w: 390, h: 600 }, clear: [{ x: 20, y: 500, w: 200, h: 60 }], hub: { x: 195, y: 360 } };
@@ -120,5 +121,15 @@ describe("the field of studs", () => {
     expect(pitchFor(160, 390)).toBe(6.5);
     expect(pitchFor(90, 390)).toBeLessThan(5);
     expect(pitchFor(10, 390)).toBe(4);
+  });
+});
+
+describe("what the painter is told", () => {
+  it("knows for each stud the tallest that could stand between it and the lamp", () => {
+    // Three by three, heights only. The lamp is at the upper left.
+    const heights = [9, 0, 0, 0, 0, 5, 0, 0, 0], data = new Uint8Array(heights.flatMap((h) => [h, 1, 2, 3])), out = new Uint8Array(data.length);
+    lampward(data, out, 3);
+    expect(Array.from({ length: 9 }, (_, i) => out[i * 4])).toEqual([9, 9, 0, 9, 9, 5, 0, 0, 5]);
+    expect([...out.slice(5, 8)]).toEqual([1, 2, 3]);
   });
 });

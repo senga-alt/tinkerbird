@@ -7,9 +7,13 @@ import { cover, type Sign } from "@/lib/studs/raster";
 import css from "./studs.module.css";
 
 const TURN_MS = 260;
-/** While it only listens, half the frames are enough, and the phone stays cool all day. */
+/** Once nobody has touched it for a while and it only listens, half the frames are enough, and the phone stays cool all day. */
 const SLOW_MS = 31;
+const WATCHED_MS = 60_000;
+/** A frame slower than this is one too many for a phone that could do 60 a second, and for one held to 30 to save its battery. */
+const LATE_MS = 22, LATE_HELD_MS = 42;
 const MOST_PIXELS = 2_600_000;
+const STIRS = ["pointerdown", "keydown", "scroll"] as const;
 
 export type StudsProps = {
   /** Changes whenever the screen shows something new, so its parts are measured again. */
@@ -53,8 +57,17 @@ class Surface {
   private good = 0;
   private trust = 600;
   private turn = 1;
+  /** The usual time between frames, and what it was before the last time pixels were given up to improve it. */
+  private usual = 16;
+  private trial: { usual: number; frames: number } | null = null;
+  /** Fewer pixels didn't help, so something else sets the speed, such as a battery saver. */
+  private held = false;
+  private watchedUntil = 0;
+  private seen = true;
   private readonly calm = matchMedia("(prefers-reduced-motion: reduce)");
   private readonly watch = new ResizeObserver(() => this.measure(true));
+  // A page can have several surfaces. Only one that is really on screen is worth drawing.
+  private readonly look = new IntersectionObserver(([entry]) => { this.seen = entry!.isIntersecting; this.wake(); }, { rootMargin: "-1px" });
 
   constructor(private readonly host: HTMLElement, private readonly place: HTMLElement) {
     this.canvas = document.createElement("canvas");
@@ -63,6 +76,9 @@ class Surface {
     place.append(this.canvas);
     host.dataset.studs = "on";
     this.watch.observe(host);
+    this.look.observe(host);
+    for (const kind of STIRS) document.addEventListener(kind, this.stir, { passive: true, capture: true });
+    this.stir();
     host.addEventListener("pointerdown", this.touch);
     this.canvas.addEventListener("webglcontextlost", this.lost);
     document.addEventListener("visibilitychange", this.wake);
@@ -72,6 +88,7 @@ class Surface {
   show(props: StudsProps): void {
     const before = this.props;
     this.props = props;
+    if (before?.scene !== props.scene) this.stir();
     this.field.calm = this.calm.matches;
     this.field.mood = props.mood;
     if (!before || before.ground !== props.ground || before.landing !== props.landing) {
@@ -141,6 +158,8 @@ class Surface {
     this.wake();
   };
 
+  private readonly stir = (): void => { this.watchedUntil = performance.now() + WATCHED_MS; };
+
   private readonly lost = (event: Event): void => {
     // The phone took the drawing away, often after hours in the background. Start again with a new one.
     event.preventDefault();
@@ -159,7 +178,7 @@ class Surface {
   };
 
   private readonly wake = (): void => {
-    if (this.request || !this.painter || document.visibilityState === "hidden") return;
+    if (this.request || !this.painter || !this.seen || document.visibilityState === "hidden") return;
     this.last = 0;
     this.request = requestAnimationFrame(this.frame);
   };
@@ -167,9 +186,9 @@ class Surface {
   private readonly frame = (now: number): void => {
     const gap = this.last ? now - this.last : 16;
     const { props, from, to } = this;
-    if (!props || !from || !to || !this.painter) { this.request = 0; return; }
+    if (!props || !from || !to || !this.painter || !this.seen) { this.request = 0; return; }
     const turn = this.turnedAt === Infinity ? 0 : this.field.calm ? 1 : Math.min(1, Math.max(0, (now - this.turnedAt) / TURN_MS));
-    const only = this.pace === "slow" && turn === 1;
+    const only = this.pace === "slow" && turn === 1 && now > this.watchedUntil;
     if (only && this.last && gap < SLOW_MS) { this.request = requestAnimationFrame(this.frame); return; }
     this.last = now;
     this.pace = this.field.step(gap / 1000, props.level?.() ?? 0);
@@ -177,10 +196,16 @@ class Surface {
     this.draw();
     // A phone that can't keep up gets fewer pixels, never slower news.
     if (!only) {
-      // 30 frames a second is a battery saver at work, not a phone in trouble.
-      this.late = gap > 42 ? this.late + 1 : Math.max(0, this.late - 0.25);
-      this.good = gap > 42 ? 0 : this.good + 1;
-      const change = this.late > 24 && this.slow < 3 ? 1 : this.good > this.trust && this.slow > 0 ? -1 : 0;
+      const late = gap > (this.held ? LATE_HELD_MS : LATE_MS);
+      this.usual += (Math.min(gap, 100) - this.usual) * 0.08;
+      this.late = late ? this.late + 1 : Math.max(0, this.late - 0.25);
+      this.good = late ? 0 : this.good + 1;
+      let change = this.late > 24 && this.slow < 3 ? 1 : this.good > this.trust && this.slow > 0 ? -1 : 0;
+      if (this.trial && ++this.trial.frames > 45) {
+        if (this.usual > this.trial.usual * 0.85) { this.held = true; change = -1; }
+        this.trial = null;
+      } else if (this.trial) change = 0;
+      else if (change > 0 && !this.held) this.trial = { usual: this.usual, frames: 0 };
       if (change) {
         this.late = this.good = 0;
         this.slow += change;
@@ -197,6 +222,8 @@ class Surface {
     cancelAnimationFrame(this.request);
     clearTimeout(this.landing);
     this.watch.disconnect();
+    this.look.disconnect();
+    for (const kind of STIRS) document.removeEventListener(kind, this.stir, { capture: true });
     this.host.removeEventListener("pointerdown", this.touch);
     document.removeEventListener("visibilitychange", this.wake);
     this.canvas.removeEventListener("webglcontextlost", this.lost);

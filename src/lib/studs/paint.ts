@@ -49,29 +49,20 @@ void main() {
   vec2 home = floor(q + .5);
 
   float turned = turnedAt(px, 1.5);
-  vec3 ground = mix(pick(uTop, turned), pick(uBottom, turned), smoothstep(0., 1., px.y * uScale / uView.y));
-  // A soft pool of lamp light, upper left.
-  ground *= 1. + .16 * exp(-pow(length((px * uScale / uView - vec2(.18, .06)) * vec2(1., 1.5)) / .62, 2.));
-
   // A light surface shows its holes and shadows less than a dark one.
   float depth = mix(uDepth.x, uDepth.y, turned);
-  vec4 near = texture2D(uSoft, (q + .5) / uGrid);
-  float here = near.a;
-  // Smooth patches are toned to match the studs around them, so words never sit in a visible box.
-  ground *= mix(1. - .2 * depth, 1., clamp(here, 0., 1.)) * (depth < .9 ? mix(.965, 1., here) : 1.);
-  // Lit studs spill light onto the surface around them.
-  vec4 spill = texture2D(uSoft, (q + vec2(1.2, .6) + .5) / uGrid) + texture2D(uSoft, (q + vec2(-1.2, .6) + .5) / uGrid) + texture2D(uSoft, (q + vec2(0., -1.3) + .5) / uGrid) + near;
-  vec3 color = ground + (pick(uWave, turned) * spill.g * .075 + pick(uMark, turned) * spill.b * .024) * here * depth;
+  // Most of the surface lies flat, and nothing there can throw a shadow. Knowing that saves most of the work.
+  bool shaded = texture2D(uSoft, (home + .5) / uGrid).r > .12;
   vec4 own = stud(home);
-  color *= 1. - .34 * depth * own.a * smoothstep(R + .2, R - .05, distance(q, home));
-  if (here > .01) color *= mix(1., shade(q, 0., vec2(-9.)), here * mix(.55, 1., depth));
+  vec3 color = vec3(0.);
+  float left = 1.;
 
-  // Tall studs lean up the screen, so the ones that can cover this pixel stand in this row or the next two.
-  for (int k = 0; k < 3; k++) {
+  // From front to back. Tall studs lean up the screen, so one in the next row can stand before the one in this row.
+  for (int k = 1; k >= 0; k--) {
     vec2 cell = home + vec2(0., float(k));
     vec4 s = k == 0 ? own : stud(cell);
     float r = R * s.a, h = s.r * TALL * s.a;
-    if (r < .03) continue;
+    if (r < .03 || (k == 1 && r + h * .34 + fine * .5 < .5)) continue;
     vec2 u = q - cell;
     float tip = h - r, cover, z;
     vec3 n;
@@ -99,16 +90,51 @@ void main() {
     vec3 base = mix(mix(pick(uStud, mine), pick(uWave, mine), min(1., s.g * 1.1)), pick(uMark, mine), smoothstep(.12, .7, s.b));
     float lit = max(0., dot(n, LAMP));
     float foot = mix(.5, 1., smoothstep(0., .8, z));
-    float block = shade(u + cell - LEAN * z, z + .06, cell);
+    float block = k == 0 && !shaded ? 1. : shade(u + cell - LEAN * z, z + .06, cell);
     float glow = max(s.g * mix(.5, .72, depth), s.b * .52 * depth);
     vec3 body = base * (mix(.62, .34, depth) * foot + mix(.5, .8, depth) * lit * block + glow);
     body += vec3(1., .97, .9) * pow(max(0., dot(n, normalize(LAMP + vec3(0., .2, 1.)))), 26.) * mix(.34, .2, depth) * block * (.35 + max(s.g, s.b));
-    color = mix(color, body, cover);
+    color += left * cover * body;
+    left *= 1. - cover;
+    if (left <= .002) break;
+  }
+
+  // The surface itself, wherever no stud hides it.
+  if (left > .002) {
+    vec3 ground = mix(pick(uTop, turned), pick(uBottom, turned), smoothstep(0., 1., px.y * uScale / uView.y));
+    // A soft pool of lamp light, upper left.
+    ground *= 1. + .16 * exp(-pow(length((px * uScale / uView - vec2(.18, .06)) * vec2(1., 1.5)) / .62, 2.));
+    vec4 near = texture2D(uSoft, (q + .5) / uGrid);
+    float here = near.a;
+    // Smooth patches are toned to match the studs around them, so words never sit in a visible box.
+    ground *= mix(1. - .2 * depth, 1., clamp(here, 0., 1.)) * (depth < .9 ? mix(.965, 1., here) : 1.);
+    if (here > .01) {
+      // Lit studs spill light onto the surface around them.
+      vec4 spill = texture2D(uSoft, (q + vec2(1.2, .6) + .5) / uGrid) + texture2D(uSoft, (q + vec2(-1.2, .6) + .5) / uGrid) + texture2D(uSoft, (q + vec2(0., -1.3) + .5) / uGrid) + near;
+      ground += (pick(uWave, turned) * spill.g * .075 + pick(uMark, turned) * spill.b * .024) * here * depth;
+    }
+    ground *= 1. - .34 * depth * own.a * smoothstep(R + .2, R - .05, distance(q, home));
+    if (shaded && here > .01) ground *= mix(1., shade(q, 0., vec2(-9.)), here * mix(.55, 1., depth));
+    color += left * ground;
   }
   // A grain too fine to see keeps the dark gradient from showing bands.
   color += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 160.;
   gl_FragColor = vec4(color, 1.);
 }`;
+
+/** Copies the numbers, with each height replaced by the tallest of it and its three neighbours towards the lamp. */
+export function lampward(data: Uint8Array, out: Uint8Array, cols: number): void {
+  out.set(data);
+  const line = cols * CHANNELS;
+  for (let i = 0; i < data.length; i += CHANNELS) {
+    const left = i % line !== 0, up = i >= line;
+    let tall = data[i]!;
+    if (left && data[i - CHANNELS]! > tall) tall = data[i - CHANNELS]!;
+    if (up && data[i - line]! > tall) tall = data[i - line]!;
+    if (left && up && data[i - line - CHANNELS]! > tall) tall = data[i - line - CHANNELS]!;
+    out[i] = tall;
+  }
+}
 
 const rgb = (hex: string): [number, number, number] => {
   // Build tools shorten #ffffff to #fff.
@@ -148,7 +174,8 @@ export function createPainter(canvas: HTMLCanvasElement): Painter | null {
   const at = (name: string) => gl.getUniformLocation(program, name);
   const spots = { view: at("uView"), grid: at("uGrid"), origin: at("uOrigin"), hub: at("uHub"), scale: at("uScale"), pitch: at("uPitch"), spread: at("uSpread"), turn: at("uTurn"), depth: at("uDepth") };
   const colours = KEYS.map((key) => [key, at(NAMES[key])] as const);
-  // The same numbers twice: exact for the studs themselves, blended for the light they spill.
+  // The numbers twice: exact for the studs themselves, blended for the light they spill. In the blended ones the height
+  // is the tallest stud that could stand between this one and the lamp.
   [gl.NEAREST, gl.LINEAR].forEach((filter, unit) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -159,7 +186,7 @@ export function createPainter(canvas: HTMLCanvasElement): Painter | null {
   });
   gl.uniform1i(at("uData"), 0);
   gl.uniform1i(at("uSoft"), 1);
-  let scale = 1;
+  let scale = 1, soft = new Uint8Array(0);
 
   return {
     size(width, height, density) {
@@ -170,10 +197,12 @@ export function createPainter(canvas: HTMLCanvasElement): Painter | null {
     },
     draw(field, { hub, pitch, spread, turn, from, to }) {
       if (gl.isContextLost() || field.data.length !== field.cols * field.rows * CHANNELS || field.cols === 0) return;
-      for (const unit of [0, 1]) {
+      if (soft.length !== field.data.length) soft = new Uint8Array(field.data.length);
+      lampward(field.data, soft, field.cols);
+      [field.data, soft].forEach((data, unit) => {
         gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.cols, field.rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, field.data);
-      }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.cols, field.rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      });
       gl.uniform2f(spots.view, canvas.width, canvas.height);
       gl.uniform2f(spots.grid, field.cols, field.rows);
       gl.uniform2f(spots.origin, field.origin.x, field.origin.y);
