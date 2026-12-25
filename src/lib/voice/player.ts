@@ -1,0 +1,221 @@
+import { pauseBetween } from "./say";
+
+type Clip = { file: string; text: string; seconds: number };
+type Manifest = { clips: Clip[] };
+
+/** How a sentence was spoken. "failed" means the phone made no sound we know of. */
+export type Spoken = "clips" | "speech" | "failed";
+
+const CACHE = "voice-en-2";
+const AT_ONCE = 6;
+/** Below this a sample counts as quiet: about -46 dB. */
+const QUIET = 0.005;
+
+function isManifest(value: unknown): value is Manifest {
+  return typeof value === "object" && value !== null && "clips" in value && Array.isArray(value.clips);
+}
+
+function after(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Where the sound starts and stops. Browsers disagree on how much padding AAC leaves at each end. */
+function soundIn(buffer: AudioBuffer): { from: number; length: number } {
+  const samples = buffer.getChannelData(0);
+  let first = 0;
+  let last = samples.length - 1;
+  while (first < last && Math.abs(samples[first] ?? 0) < QUIET) first += 1;
+  while (last > first && Math.abs(samples[last] ?? 0) < QUIET) last -= 1;
+  const from = Math.max(0, first / buffer.sampleRate - 0.004);
+  return { from, length: Math.min(buffer.duration, last / buffer.sampleRate + 0.012) - from };
+}
+
+/**
+ * Speaks in recorded clips joined with no gaps, and in the phone's own voice if that can't work.
+ * Call `unlock()` inside a tap first: phones stay mute until someone touches the page.
+ */
+export class VoicePlayer {
+  private context: AudioContext | undefined;
+  private meter: AnalyserNode | undefined;
+  private readonly samples = new Float32Array(512);
+  private readonly bytes = new Map<string, ArrayBuffer>();
+  private readonly decoded = new Map<string, AudioBuffer>();
+  private readonly texts = new Map<string, string>();
+  private queue: Promise<unknown> = Promise.resolve();
+  private readonly base: string;
+
+  constructor(base = "/voice") {
+    this.base = base;
+  }
+
+  /** Must run inside a tap. True when the phone is ready to play clips. */
+  async unlock(): Promise<boolean> {
+    // Without this an iPhone with its silent switch on plays nothing.
+    const session: unknown = Reflect.get(navigator, "audioSession");
+    if (typeof session === "object" && session !== null) Reflect.set(session, "type", "playback");
+
+    if ("speechSynthesis" in window) {
+      const blank = new SpeechSynthesisUtterance(" ");
+      blank.volume = 0;
+      window.speechSynthesis.speak(blank);
+    }
+    if (typeof AudioContext === "undefined") return false;
+    if (!this.context || this.context.state === "closed") {
+      this.context = new AudioContext({ latencyHint: "interactive" });
+      this.meter = this.context.createAnalyser();
+      this.meter.fftSize = this.samples.length;
+      this.meter.connect(this.context.destination);
+    }
+    const silence = this.context.createBufferSource();
+    silence.buffer = this.context.createBuffer(1, 1, this.context.sampleRate);
+    silence.connect(this.context.destination);
+    silence.start();
+    return this.wake();
+  }
+
+  private loud = 0;
+  private heardAt = 0;
+  /** How loud the recorded voice is at this moment, 0 to 1. The screen moves with it. */
+  level(): number {
+    if (!this.meter || this.context?.state !== "running") return 0;
+    this.meter.getFloatTimeDomainData(this.samples);
+    let sum = 0;
+    for (const sample of this.samples) sum += sample * sample;
+    // It rises at once and falls slowly. Following every syllable would make the surface flicker.
+    const loud = Math.min(1, Math.sqrt(sum / this.samples.length) * 2.6), now = performance.now();
+    const ease = 1 - Math.exp(-(now - this.heardAt) / (loud > this.loud ? 20 : 300));
+    this.heardAt = now;
+    return (this.loud += (loud - this.loud) * ease);
+  }
+
+  /** Loads every clip so the counter can speak offline. True when nothing is missing. */
+  async preload(onProgress?: (done: number, total: number) => void): Promise<boolean> {
+    try {
+      const manifest: unknown = JSON.parse(new TextDecoder().decode(await this.load("en/manifest.json")));
+      if (!isManifest(manifest)) return false;
+      for (const clip of manifest.clips) this.texts.set(clip.file.replace(/\.m4a$/, ""), clip.text);
+    } catch {
+      return false;
+    }
+    const names = ["call", ...this.texts.keys()];
+    let next = 0;
+    let done = 0;
+    const worker = async () => {
+      for (let name = names[next++]; name !== undefined; name = names[next++]) {
+        const ok = await this.fetchClip(name).then(() => true, () => false);
+        if (!ok) continue;
+        done += 1;
+        onProgress?.(done, names.length);
+      }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, worker));
+    return done === names.length;
+  }
+
+  /**
+   * Says one sentence. Sentences wait their turn, so two sales never talk over each other.
+   * Put "call" first for the tink-tink. Pass `text` from `phrase()` so the fallback can read it.
+   * `from` is the moment to start, on the `performance.now()` clock, so the chime can meet the object as it lands.
+   */
+  say(clips: readonly string[], text?: string, from = 0): Promise<Spoken> {
+    const turn = this.queue.then(() => this.speak(clips, text, from));
+    this.queue = turn.catch(() => undefined);
+    return turn;
+  }
+
+  private async speak(clips: readonly string[], text: string | undefined, from: number): Promise<Spoken> {
+    const words = clips.filter((clip) => clip !== "call");
+    if (words.length > 0 || (clips.length > 0 && !text)) {
+      if (await this.playClips(clips, from).catch(() => false)) return "clips";
+    } else if (clips.length > 0) {
+      await this.playClips(clips, from).catch(() => false);
+    }
+    const line = text ?? words.map((clip) => this.texts.get(clip) ?? clip.replaceAll("-", " ")).join(" ");
+    return (await this.speakAloud(line)) ? "speech" : "failed";
+  }
+
+  private async playClips(clips: readonly string[], from: number): Promise<boolean> {
+    if (!(await this.wake()) || !this.context) return false;
+    const context = this.context;
+    const buffers = await Promise.all(clips.map((clip) => this.decode(clip, context)));
+
+    // Everything is placed on the audio clock before it starts, so a busy phone can't open a gap.
+    const start = context.currentTime + Math.min(1, Math.max(0.05, (from - performance.now()) / 1000));
+    let at = start;
+    buffers.forEach((buffer, index) => {
+      const before = clips[index - 1];
+      const clip = clips[index];
+      if (before !== undefined && clip !== undefined) at += pauseBetween(before, clip);
+      const sound = soundIn(buffer);
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.meter ?? context.destination);
+      source.start(at, sound.from, sound.length);
+      at += sound.length;
+    });
+
+    const deadline = performance.now() + (at - start) * 1000 + 1500;
+    while (context.currentTime < at) {
+      // A phone call or a locked screen stops the clock. Don't claim the sentence was heard.
+      if (performance.now() > deadline) return false;
+      await after(40);
+    }
+    return true;
+  }
+
+  private async wake(): Promise<boolean> {
+    if (!this.context) return false;
+    if (this.context.state !== "running") {
+      await Promise.race([this.context.resume().catch(() => undefined), after(600)]);
+    }
+    return this.context.state === "running";
+  }
+
+  private async decode(name: string, context: AudioContext): Promise<AudioBuffer> {
+    const known = this.decoded.get(name);
+    if (known) return known;
+    // decodeAudioData empties the buffer it is given, so hand it a copy.
+    const buffer = await context.decodeAudioData((await this.fetchClip(name)).slice(0));
+    this.decoded.set(name, buffer);
+    return buffer;
+  }
+
+  private async fetchClip(name: string): Promise<ArrayBuffer> {
+    const known = this.bytes.get(name);
+    if (known) return known;
+    const bytes = await this.load(name === "call" ? "call.m4a" : `en/${name}.m4a`);
+    this.bytes.set(name, bytes);
+    return bytes;
+  }
+
+  private async load(path: string): Promise<ArrayBuffer> {
+    const url = `${this.base}/${path}`;
+    const cache = "caches" in globalThis ? await caches.open(CACHE).catch(() => undefined) : undefined;
+    const kept = await cache?.match(url);
+    if (kept) return kept.arrayBuffer();
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+    await cache?.put(url, response.clone()).catch(() => undefined);
+    return response.arrayBuffer();
+  }
+
+  private speakAloud(text: string): Promise<boolean> {
+    if (!text || !("speechSynthesis" in window)) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.95;
+      const limit = setTimeout(() => {
+        window.speechSynthesis.cancel();
+        resolve(false);
+      }, 3000 + text.length * 150);
+      const finish = (heard: boolean) => {
+        clearTimeout(limit);
+        resolve(heard);
+      };
+      utterance.onend = () => finish(true);
+      utterance.onerror = () => finish(false);
+      window.speechSynthesis.speak(utterance);
+    });
+  }
+}

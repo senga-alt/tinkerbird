@@ -1,0 +1,1278 @@
+{
+"language": "en",
+"model": "Kokoro-82M",
+"license": "Apache-2.0",
+"voice": "af_heart",
+"clips": [
+{
+"file": "1-thousand.m4a",
+"text": "one thousand",
+"seconds": 0.886
+},
+{
+"file": "2-thousand.m4a",
+"text": "two thousand",
+"seconds": 0.834
+},
+{
+"file": "3-thousand.m4a",
+"text": "three thousand",
+"seconds": 0.888
+},
+{
+"file": "4-thousand.m4a",
+"text": "four thousand",
+"seconds": 0.912
+},
+{
+"file": "5-thousand.m4a",
+"text": "five thousand",
+"seconds": 0.973
+},
+{
+"file": "6-thousand.m4a",
+"text": "six thousand",
+"seconds": 0.887
+},
+{
+"file": "7-thousand.m4a",
+"text": "seven thousand",
+"seconds": 0.998
+},
+{
+"file": "8-thousand.m4a",
+"text": "eight thousand",
+"seconds": 0.857
+},
+{
+"file": "9-thousand.m4a",
+"text": "nine thousand",
+"seconds": 0.938
+},
+{
+"file": "1-hundred.m4a",
+"text": "one hundred",
+"seconds": 0.821
+},
+{
+"file": "2-hundred.m4a",
+"text": "two hundred",
+"seconds": 0.752
+},
+{
+"file": "3-hundred.m4a",
+"text": "three hundred",
+"seconds": 0.849
+},
+{
+"file": "4-hundred.m4a",
+"text": "four hundred",
+"seconds": 0.794
+},
+{
+"file": "5-hundred.m4a",
+"text": "five hundred",
+"seconds": 0.808
+},
+{
+"file": "6-hundred.m4a",
+"text": "six hundred",
+"seconds": 0.799
+},
+{
+"file": "7-hundred.m4a",
+"text": "seven hundred",
+"seconds": 0.912
+},
+{
+"file": "8-hundred.m4a",
+"text": "eight hundred",
+"seconds": 0.721
+},
+{
+"file": "9-hundred.m4a",
+"text": "nine hundred",
+"seconds": 0.902
+},
+{
+"file": "and.m4a",
+"text": "and",
+"seconds": 0.443
+},
+{
+"file": "0-dollars.m4a",
+"text": "zero dollars",
+"seconds": 1.007
+},
+{
+"file": "1-dollar.m4a",
+"text": "one dollar",
+"seconds": 0.768
+},
+{
+"file": "2-dollars.m4a",
+"text": "two dollars",
+"seconds": 0.775
+},
+{
+"file": "3-dollars.m4a",
+"text": "three dollars",
+"seconds": 0.845
+},
+{
+"file": "4-dollars.m4a",
+"text": "four dollars",
+"seconds": 0.859
+},
+{
+"file": "5-dollars.m4a",
+"text": "five dollars",
+"seconds": 0.939
+},
+{
+"file": "6-dollars.m4a",
+"text": "six dollars",
+"seconds": 0.907
+},
+{
+"file": "7-dollars.m4a",
+"text": "seven dollars",
+"seconds": 1.008
+},
+{
+"file": "8-dollars.m4a",
+"text": "eight dollars",
+"seconds": 0.881
+},
+{
+"file": "9-dollars.m4a",
+"text": "nine dollars",
+"seconds": 0.922
+},
+{
+"file": "10-dollars.m4a",
+"text": "ten dollars",
+"seconds": 0.846
+},
+{
+"file": "11-dollars.m4a",
+"text": "eleven dollars",
+"seconds": 1.053
+},
+{
+"file": "12-dollars.m4a",
+"text": "twelve dollars",
+"seconds": 0.988
+},
+{
+"file": "13-dollars.m4a",
+"text": "thirteen dollars",
+"seconds": 0.978
+},
+{
+"file": "14-dollars.m4a",
+"text": "fourteen dollars",
+"seconds": 1.139
+},
+{
+"file": "15-dollars.m4a",
+"text": "fifteen dollars",
+"seconds": 1.062
+},
+{
+"file": "16-dollars.m4a",
+"text": "sixteen dollars",
+"seconds": 1.112
+},
+{
+"file": "17-dollars.m4a",
+"text": "seventeen dollars",
+"seconds": 1.185
+},
+{
+"file": "18-dollars.m4a",
+"text": "eighteen dollars",
+"seconds": 1.016
+},
+{
+"file": "19-dollars.m4a",
+"text": "nineteen dollars",
+"seconds": 1.167
+},
+{
+"file": "20-dollars.m4a",
+"text": "twenty dollars",
+"seconds": 0.961
+},
+{
+"file": "21-dollars.m4a",
+"text": "twenty-one dollars",
+"seconds": 1.205
+},
+{
+"file": "22-dollars.m4a",
+"text": "twenty-two dollars",
+"seconds": 1.157
+},
+{
+"file": "23-dollars.m4a",
+"text": "twenty-three dollars",
+"seconds": 1.213
+},
+{
+"file": "24-dollars.m4a",
+"text": "twenty-four dollars",
+"seconds": 1.185
+},
+{
+"file": "25-dollars.m4a",
+"text": "twenty-five dollars",
+"seconds": 1.285
+},
+{
+"file": "26-dollars.m4a",
+"text": "twenty-six dollars",
+"seconds": 1.267
+},
+{
+"file": "27-dollars.m4a",
+"text": "twenty-seven dollars",
+"seconds": 1.387
+},
+{
+"file": "28-dollars.m4a",
+"text": "twenty-eight dollars",
+"seconds": 1.165
+},
+{
+"file": "29-dollars.m4a",
+"text": "twenty-nine dollars",
+"seconds": 1.281
+},
+{
+"file": "30-dollars.m4a",
+"text": "thirty dollars",
+"seconds": 0.91
+},
+{
+"file": "31-dollars.m4a",
+"text": "thirty-one dollars",
+"seconds": 1.129
+},
+{
+"file": "32-dollars.m4a",
+"text": "thirty-two dollars",
+"seconds": 1.105
+},
+{
+"file": "33-dollars.m4a",
+"text": "thirty-three dollars",
+"seconds": 1.107
+},
+{
+"file": "34-dollars.m4a",
+"text": "thirty-four dollars",
+"seconds": 1.107
+},
+{
+"file": "35-dollars.m4a",
+"text": "thirty-five dollars",
+"seconds": 1.203
+},
+{
+"file": "36-dollars.m4a",
+"text": "thirty-six dollars",
+"seconds": 1.149
+},
+{
+"file": "37-dollars.m4a",
+"text": "thirty-seven dollars",
+"seconds": 1.263
+},
+{
+"file": "38-dollars.m4a",
+"text": "thirty-eight dollars",
+"seconds": 1.141
+},
+{
+"file": "39-dollars.m4a",
+"text": "thirty-nine dollars",
+"seconds": 1.243
+},
+{
+"file": "40-dollars.m4a",
+"text": "forty dollars",
+"seconds": 0.978
+},
+{
+"file": "41-dollars.m4a",
+"text": "forty-one dollars",
+"seconds": 1.196
+},
+{
+"file": "42-dollars.m4a",
+"text": "forty-two dollars",
+"seconds": 1.124
+},
+{
+"file": "43-dollars.m4a",
+"text": "forty-three dollars",
+"seconds": 1.209
+},
+{
+"file": "44-dollars.m4a",
+"text": "forty-four dollars",
+"seconds": 1.206
+},
+{
+"file": "45-dollars.m4a",
+"text": "forty-five dollars",
+"seconds": 1.266
+},
+{
+"file": "46-dollars.m4a",
+"text": "forty-six dollars",
+"seconds": 1.21
+},
+{
+"file": "47-dollars.m4a",
+"text": "forty-seven dollars",
+"seconds": 1.333
+},
+{
+"file": "48-dollars.m4a",
+"text": "forty-eight dollars",
+"seconds": 1.157
+},
+{
+"file": "49-dollars.m4a",
+"text": "forty-nine dollars",
+"seconds": 1.268
+},
+{
+"file": "50-dollars.m4a",
+"text": "fifty dollars",
+"seconds": 0.988
+},
+{
+"file": "51-dollars.m4a",
+"text": "fifty-one dollars",
+"seconds": 1.184
+},
+{
+"file": "52-dollars.m4a",
+"text": "fifty-two dollars",
+"seconds": 1.158
+},
+{
+"file": "53-dollars.m4a",
+"text": "fifty-three dollars",
+"seconds": 1.232
+},
+{
+"file": "54-dollars.m4a",
+"text": "fifty-four dollars",
+"seconds": 1.211
+},
+{
+"file": "55-dollars.m4a",
+"text": "fifty-five dollars",
+"seconds": 1.239
+},
+{
+"file": "56-dollars.m4a",
+"text": "fifty-six dollars",
+"seconds": 1.218
+},
+{
+"file": "57-dollars.m4a",
+"text": "fifty-seven dollars",
+"seconds": 1.326
+},
+{
+"file": "58-dollars.m4a",
+"text": "fifty-eight dollars",
+"seconds": 1.213
+},
+{
+"file": "59-dollars.m4a",
+"text": "fifty-nine dollars",
+"seconds": 1.262
+},
+{
+"file": "60-dollars.m4a",
+"text": "sixty dollars",
+"seconds": 0.997
+},
+{
+"file": "61-dollars.m4a",
+"text": "sixty-one dollars",
+"seconds": 1.226
+},
+{
+"file": "62-dollars.m4a",
+"text": "sixty-two dollars",
+"seconds": 1.166
+},
+{
+"file": "63-dollars.m4a",
+"text": "sixty-three dollars",
+"seconds": 1.227
+},
+{
+"file": "64-dollars.m4a",
+"text": "sixty-four dollars",
+"seconds": 1.174
+},
+{
+"file": "65-dollars.m4a",
+"text": "sixty-five dollars",
+"seconds": 1.261
+},
+{
+"file": "66-dollars.m4a",
+"text": "sixty-six dollars",
+"seconds": 1.258
+},
+{
+"file": "67-dollars.m4a",
+"text": "sixty-seven dollars",
+"seconds": 1.333
+},
+{
+"file": "68-dollars.m4a",
+"text": "sixty-eight dollars",
+"seconds": 1.228
+},
+{
+"file": "69-dollars.m4a",
+"text": "sixty-nine dollars",
+"seconds": 1.246
+},
+{
+"file": "70-dollars.m4a",
+"text": "seventy dollars",
+"seconds": 1.077
+},
+{
+"file": "71-dollars.m4a",
+"text": "seventy-one dollars",
+"seconds": 1.35
+},
+{
+"file": "72-dollars.m4a",
+"text": "seventy-two dollars",
+"seconds": 1.332
+},
+{
+"file": "73-dollars.m4a",
+"text": "seventy-three dollars",
+"seconds": 1.347
+},
+{
+"file": "74-dollars.m4a",
+"text": "seventy-four dollars",
+"seconds": 1.304
+},
+{
+"file": "75-dollars.m4a",
+"text": "seventy-five dollars",
+"seconds": 1.372
+},
+{
+"file": "76-dollars.m4a",
+"text": "seventy-six dollars",
+"seconds": 1.358
+},
+{
+"file": "77-dollars.m4a",
+"text": "seventy-seven dollars",
+"seconds": 1.456
+},
+{
+"file": "78-dollars.m4a",
+"text": "seventy-eight dollars",
+"seconds": 1.352
+},
+{
+"file": "79-dollars.m4a",
+"text": "seventy-nine dollars",
+"seconds": 1.368
+},
+{
+"file": "80-dollars.m4a",
+"text": "eighty dollars",
+"seconds": 0.917
+},
+{
+"file": "81-dollars.m4a",
+"text": "eighty-one dollars",
+"seconds": 1.158
+},
+{
+"file": "82-dollars.m4a",
+"text": "eighty-two dollars",
+"seconds": 1.134
+},
+{
+"file": "83-dollars.m4a",
+"text": "eighty-three dollars",
+"seconds": 1.12
+},
+{
+"file": "84-dollars.m4a",
+"text": "eighty-four dollars",
+"seconds": 1.166
+},
+{
+"file": "85-dollars.m4a",
+"text": "eighty-five dollars",
+"seconds": 1.212
+},
+{
+"file": "86-dollars.m4a",
+"text": "eighty-six dollars",
+"seconds": 1.163
+},
+{
+"file": "87-dollars.m4a",
+"text": "eighty-seven dollars",
+"seconds": 1.253
+},
+{
+"file": "88-dollars.m4a",
+"text": "eighty-eight dollars",
+"seconds": 1.119
+},
+{
+"file": "89-dollars.m4a",
+"text": "eighty-nine dollars",
+"seconds": 1.219
+},
+{
+"file": "90-dollars.m4a",
+"text": "ninety dollars",
+"seconds": 1.006
+},
+{
+"file": "91-dollars.m4a",
+"text": "ninety-one dollars",
+"seconds": 1.28
+},
+{
+"file": "92-dollars.m4a",
+"text": "ninety-two dollars",
+"seconds": 1.238
+},
+{
+"file": "93-dollars.m4a",
+"text": "ninety-three dollars",
+"seconds": 1.259
+},
+{
+"file": "94-dollars.m4a",
+"text": "ninety-four dollars",
+"seconds": 1.228
+},
+{
+"file": "95-dollars.m4a",
+"text": "ninety-five dollars",
+"seconds": 1.319
+},
+{
+"file": "96-dollars.m4a",
+"text": "ninety-six dollars",
+"seconds": 1.318
+},
+{
+"file": "97-dollars.m4a",
+"text": "ninety-seven dollars",
+"seconds": 1.342
+},
+{
+"file": "98-dollars.m4a",
+"text": "ninety-eight dollars",
+"seconds": 1.287
+},
+{
+"file": "99-dollars.m4a",
+"text": "ninety-nine dollars",
+"seconds": 1.25
+},
+{
+"file": "1-dollars.m4a",
+"text": "one dollars",
+"seconds": 0.872
+},
+{
+"file": "dollars.m4a",
+"text": "dollars",
+"seconds": 0.656
+},
+{
+"file": "1-cent.m4a",
+"text": "one cent",
+"seconds": 0.725
+},
+{
+"file": "2-cents.m4a",
+"text": "two cents",
+"seconds": 0.724
+},
+{
+"file": "3-cents.m4a",
+"text": "three cents",
+"seconds": 0.789
+},
+{
+"file": "4-cents.m4a",
+"text": "four cents",
+"seconds": 0.81
+},
+{
+"file": "5-cents.m4a",
+"text": "five cents",
+"seconds": 0.817
+},
+{
+"file": "6-cents.m4a",
+"text": "six cents",
+"seconds": 0.753
+},
+{
+"file": "7-cents.m4a",
+"text": "seven cents",
+"seconds": 0.858
+},
+{
+"file": "8-cents.m4a",
+"text": "eight cents",
+"seconds": 0.743
+},
+{
+"file": "9-cents.m4a",
+"text": "nine cents",
+"seconds": 0.825
+},
+{
+"file": "10-cents.m4a",
+"text": "ten cents",
+"seconds": 0.736
+},
+{
+"file": "11-cents.m4a",
+"text": "eleven cents",
+"seconds": 0.906
+},
+{
+"file": "12-cents.m4a",
+"text": "twelve cents",
+"seconds": 0.825
+},
+{
+"file": "13-cents.m4a",
+"text": "thirteen cents",
+"seconds": 0.902
+},
+{
+"file": "14-cents.m4a",
+"text": "fourteen cents",
+"seconds": 0.987
+},
+{
+"file": "15-cents.m4a",
+"text": "fifteen cents",
+"seconds": 0.928
+},
+{
+"file": "16-cents.m4a",
+"text": "sixteen cents",
+"seconds": 0.963
+},
+{
+"file": "17-cents.m4a",
+"text": "seventeen cents",
+"seconds": 1.007
+},
+{
+"file": "18-cents.m4a",
+"text": "eighteen cents",
+"seconds": 0.918
+},
+{
+"file": "19-cents.m4a",
+"text": "nineteen cents",
+"seconds": 0.978
+},
+{
+"file": "20-cents.m4a",
+"text": "twenty cents",
+"seconds": 0.82
+},
+{
+"file": "21-cents.m4a",
+"text": "twenty-one cents",
+"seconds": 1.044
+},
+{
+"file": "22-cents.m4a",
+"text": "twenty-two cents",
+"seconds": 1.027
+},
+{
+"file": "23-cents.m4a",
+"text": "twenty-three cents",
+"seconds": 1.083
+},
+{
+"file": "24-cents.m4a",
+"text": "twenty-four cents",
+"seconds": 1.037
+},
+{
+"file": "25-cents.m4a",
+"text": "twenty-five cents",
+"seconds": 1.036
+},
+{
+"file": "26-cents.m4a",
+"text": "twenty-six cents",
+"seconds": 1.034
+},
+{
+"file": "27-cents.m4a",
+"text": "twenty-seven cents",
+"seconds": 1.115
+},
+{
+"file": "28-cents.m4a",
+"text": "twenty-eight cents",
+"seconds": 1.013
+},
+{
+"file": "29-cents.m4a",
+"text": "twenty-nine cents",
+"seconds": 1.056
+},
+{
+"file": "30-cents.m4a",
+"text": "thirty cents",
+"seconds": 0.805
+},
+{
+"file": "31-cents.m4a",
+"text": "thirty-one cents",
+"seconds": 1.004
+},
+{
+"file": "32-cents.m4a",
+"text": "thirty-two cents",
+"seconds": 0.954
+},
+{
+"file": "33-cents.m4a",
+"text": "thirty-three cents",
+"seconds": 1.054
+},
+{
+"file": "34-cents.m4a",
+"text": "thirty-four cents",
+"seconds": 1.056
+},
+{
+"file": "35-cents.m4a",
+"text": "thirty-five cents",
+"seconds": 1.029
+},
+{
+"file": "36-cents.m4a",
+"text": "thirty-six cents",
+"seconds": 1.064
+},
+{
+"file": "37-cents.m4a",
+"text": "thirty-seven cents",
+"seconds": 1.05
+},
+{
+"file": "38-cents.m4a",
+"text": "thirty-eight cents",
+"seconds": 0.935
+},
+{
+"file": "39-cents.m4a",
+"text": "thirty-nine cents",
+"seconds": 1.053
+},
+{
+"file": "40-cents.m4a",
+"text": "forty cents",
+"seconds": 0.856
+},
+{
+"file": "41-cents.m4a",
+"text": "forty-one cents",
+"seconds": 1.077
+},
+{
+"file": "42-cents.m4a",
+"text": "forty-two cents",
+"seconds": 1.065
+},
+{
+"file": "43-cents.m4a",
+"text": "forty-three cents",
+"seconds": 1.07
+},
+{
+"file": "44-cents.m4a",
+"text": "forty-four cents",
+"seconds": 1.065
+},
+{
+"file": "45-cents.m4a",
+"text": "forty-five cents",
+"seconds": 1.106
+},
+{
+"file": "46-cents.m4a",
+"text": "forty-six cents",
+"seconds": 1.053
+},
+{
+"file": "47-cents.m4a",
+"text": "forty-seven cents",
+"seconds": 1.165
+},
+{
+"file": "48-cents.m4a",
+"text": "forty-eight cents",
+"seconds": 1.068
+},
+{
+"file": "49-cents.m4a",
+"text": "forty-nine cents",
+"seconds": 1.108
+},
+{
+"file": "50-cents.m4a",
+"text": "fifty cents",
+"seconds": 0.853
+},
+{
+"file": "51-cents.m4a",
+"text": "fifty-one cents",
+"seconds": 1.059
+},
+{
+"file": "52-cents.m4a",
+"text": "fifty-two cents",
+"seconds": 1.042
+},
+{
+"file": "53-cents.m4a",
+"text": "fifty-three cents",
+"seconds": 1.063
+},
+{
+"file": "54-cents.m4a",
+"text": "fifty-four cents",
+"seconds": 1.017
+},
+{
+"file": "55-cents.m4a",
+"text": "fifty-five cents",
+"seconds": 1.057
+},
+{
+"file": "56-cents.m4a",
+"text": "fifty-six cents",
+"seconds": 1.038
+},
+{
+"file": "57-cents.m4a",
+"text": "fifty-seven cents",
+"seconds": 1.121
+},
+{
+"file": "58-cents.m4a",
+"text": "fifty-eight cents",
+"seconds": 1.046
+},
+{
+"file": "59-cents.m4a",
+"text": "fifty-nine cents",
+"seconds": 1.055
+},
+{
+"file": "60-cents.m4a",
+"text": "sixty cents",
+"seconds": 0.878
+},
+{
+"file": "61-cents.m4a",
+"text": "sixty-one cents",
+"seconds": 1.086
+},
+{
+"file": "62-cents.m4a",
+"text": "sixty-two cents",
+"seconds": 1.066
+},
+{
+"file": "63-cents.m4a",
+"text": "sixty-three cents",
+"seconds": 1.103
+},
+{
+"file": "64-cents.m4a",
+"text": "sixty-four cents",
+"seconds": 1.09
+},
+{
+"file": "65-cents.m4a",
+"text": "sixty-five cents",
+"seconds": 1.126
+},
+{
+"file": "66-cents.m4a",
+"text": "sixty-six cents",
+"seconds": 1.121
+},
+{
+"file": "67-cents.m4a",
+"text": "sixty-seven cents",
+"seconds": 1.18
+},
+{
+"file": "68-cents.m4a",
+"text": "sixty-eight cents",
+"seconds": 1.076
+},
+{
+"file": "69-cents.m4a",
+"text": "sixty-nine cents",
+"seconds": 1.099
+},
+{
+"file": "70-cents.m4a",
+"text": "seventy cents",
+"seconds": 0.948
+},
+{
+"file": "71-cents.m4a",
+"text": "seventy-one cents",
+"seconds": 1.169
+},
+{
+"file": "72-cents.m4a",
+"text": "seventy-two cents",
+"seconds": 1.167
+},
+{
+"file": "73-cents.m4a",
+"text": "seventy-three cents",
+"seconds": 1.225
+},
+{
+"file": "74-cents.m4a",
+"text": "seventy-four cents",
+"seconds": 1.183
+},
+{
+"file": "75-cents.m4a",
+"text": "seventy-five cents",
+"seconds": 1.202
+},
+{
+"file": "76-cents.m4a",
+"text": "seventy-six cents",
+"seconds": 1.174
+},
+{
+"file": "77-cents.m4a",
+"text": "seventy-seven cents",
+"seconds": 1.245
+},
+{
+"file": "78-cents.m4a",
+"text": "seventy-eight cents",
+"seconds": 1.176
+},
+{
+"file": "79-cents.m4a",
+"text": "seventy-nine cents",
+"seconds": 1.213
+},
+{
+"file": "80-cents.m4a",
+"text": "eighty cents",
+"seconds": 0.787
+},
+{
+"file": "81-cents.m4a",
+"text": "eighty-one cents",
+"seconds": 1.067
+},
+{
+"file": "82-cents.m4a",
+"text": "eighty-two cents",
+"seconds": 1.009
+},
+{
+"file": "83-cents.m4a",
+"text": "eighty-three cents",
+"seconds": 1.045
+},
+{
+"file": "84-cents.m4a",
+"text": "eighty-four cents",
+"seconds": 1.063
+},
+{
+"file": "85-cents.m4a",
+"text": "eighty-five cents",
+"seconds": 1.095
+},
+{
+"file": "86-cents.m4a",
+"text": "eighty-six cents",
+"seconds": 1.015
+},
+{
+"file": "87-cents.m4a",
+"text": "eighty-seven cents",
+"seconds": 1.107
+},
+{
+"file": "88-cents.m4a",
+"text": "eighty-eight cents",
+"seconds": 0.999
+},
+{
+"file": "89-cents.m4a",
+"text": "eighty-nine cents",
+"seconds": 1.092
+},
+{
+"file": "90-cents.m4a",
+"text": "ninety cents",
+"seconds": 0.903
+},
+{
+"file": "91-cents.m4a",
+"text": "ninety-one cents",
+"seconds": 1.103
+},
+{
+"file": "92-cents.m4a",
+"text": "ninety-two cents",
+"seconds": 1.083
+},
+{
+"file": "93-cents.m4a",
+"text": "ninety-three cents",
+"seconds": 1.119
+},
+{
+"file": "94-cents.m4a",
+"text": "ninety-four cents",
+"seconds": 1.097
+},
+{
+"file": "95-cents.m4a",
+"text": "ninety-five cents",
+"seconds": 1.14
+},
+{
+"file": "96-cents.m4a",
+"text": "ninety-six cents",
+"seconds": 1.158
+},
+{
+"file": "97-cents.m4a",
+"text": "ninety-seven cents",
+"seconds": 1.179
+},
+{
+"file": "98-cents.m4a",
+"text": "ninety-eight cents",
+"seconds": 1.133
+},
+{
+"file": "99-cents.m4a",
+"text": "ninety-nine cents",
+"seconds": 1.118
+},
+{
+"file": "less-than-one-cent.m4a",
+"text": "less than one cent",
+"seconds": 1.113
+},
+{
+"file": "lemon.m4a",
+"text": "lemon",
+"seconds": 0.567
+},
+{
+"file": "apple.m4a",
+"text": "apple",
+"seconds": 0.572
+},
+{
+"file": "banana.m4a",
+"text": "banana",
+"seconds": 0.598
+},
+{
+"file": "barrel.m4a",
+"text": "barrel",
+"seconds": 0.53
+},
+{
+"file": "boombox.m4a",
+"text": "boombox",
+"seconds": 0.798
+},
+{
+"file": "cake.m4a",
+"text": "cake",
+"seconds": 0.562
+},
+{
+"file": "camera.m4a",
+"text": "camera",
+"seconds": 0.524
+},
+{
+"file": "chair.m4a",
+"text": "chair",
+"seconds": 0.522
+},
+{
+"file": "clock.m4a",
+"text": "clock",
+"seconds": 0.587
+},
+{
+"file": "croissant.m4a",
+"text": "croissant",
+"seconds": 0.742
+},
+{
+"file": "dartboard.m4a",
+"text": "dartboard",
+"seconds": 0.734
+},
+{
+"file": "duck.m4a",
+"text": "duck",
+"seconds": 0.52
+},
+{
+"file": "elephant.m4a",
+"text": "elephant",
+"seconds": 0.657
+},
+{
+"file": "football.m4a",
+"text": "football",
+"seconds": 0.654
+},
+{
+"file": "hammer.m4a",
+"text": "hammer",
+"seconds": 0.539
+},
+{
+"file": "hat.m4a",
+"text": "hat",
+"seconds": 0.49
+},
+{
+"file": "horse.m4a",
+"text": "horse",
+"seconds": 0.586
+},
+{
+"file": "kettle.m4a",
+"text": "kettle",
+"seconds": 0.555
+},
+{
+"file": "ladder.m4a",
+"text": "ladder",
+"seconds": 0.542
+},
+{
+"file": "lantern.m4a",
+"text": "lantern",
+"seconds": 0.686
+},
+{
+"file": "megaphone.m4a",
+"text": "megaphone",
+"seconds": 0.797
+},
+{
+"file": "onion.m4a",
+"text": "onion",
+"seconds": 0.54
+},
+{
+"file": "spoon.m4a",
+"text": "spoon",
+"seconds": 0.59
+},
+{
+"file": "telephone.m4a",
+"text": "telephone",
+"seconds": 0.729
+},
+{
+"file": "ukulele.m4a",
+"text": "ukulele",
+"seconds": 0.757
+},
+{
+"file": "still-to-pay.m4a",
+"text": "still to pay",
+"seconds": 0.815
+},
+{
+"file": "now-paid.m4a",
+"text": "now paid",
+"seconds": 0.782
+},
+{
+"file": "extra.m4a",
+"text": "extra",
+"seconds": 0.608
+},
+{
+"file": "extra-payment.m4a",
+"text": "extra payment",
+"seconds": 0.949
+},
+{
+"file": "late-payment.m4a",
+"text": "late payment",
+"seconds": 0.899
+},
+{
+"file": "no-sale-word.m4a",
+"text": "no sale word",
+"seconds": 1.021
+},
+{
+"file": "sound-check.m4a",
+"text": "sound check",
+"seconds": 0.796
+},
+{
+"file": "cant-hear.m4a",
+"text": "I can't hear right now",
+"seconds": 1.202
+}
+]
+}
