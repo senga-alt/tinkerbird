@@ -1,0 +1,92 @@
+/* The owner's phone stands on the counter's surface and shares its layout (counter.module.css). Only what the counter
+   doesn't have is here: the tray of landed objects, forms, and the twelve words. */
+
+.shell a:focus-visible, .shell :is(input, textarea):focus-visible { outline: 3px solid var(--words); outline-offset: 3px; }
+.link { flex: 1; display: grid; place-items: center; }
+.words { width: 100%; }
+
+/* Home: the tray keeps at least a third of the screen, and a long list of counters scrolls under it. */
+.shell.shell[data-owner="home"] main { grid-template-rows: auto auto minmax(30cqh, 1fr) minmax(0, auto) auto; }
+.shell.shell[data-owner="list"] main { grid-template-rows: auto auto 0 minmax(0, 1fr) auto; }
+.shell.shell[data-owner="form"] main { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.words > ul { padding: 0; }
+/* The dot in the corner means "live". On a form there is nothing live to point at. */
+.shell:not([data-live]) header p::before { display: none; }
+
+/* Pictures never take a tap: one that has flown off would lie over the buttons, unseen. */
+.tray { position: absolute; inset: 0; pointer-events: none; }
+.thing {
+  position: absolute; top: calc(50% + var(--y) * 1%); left: calc(50% + var(--x) * 1%);
+  height: calc(min(124cqh, 112cqw, 124%) * var(--size)); aspect-ratio: 1; translate: -50% -50%;
+  transition: top 420ms cubic-bezier(0.3, 0.9, 0.3, 1), left 420ms cubic-bezier(0.3, 0.9, 0.3, 1), height 420ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.thing > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: transform 620ms cubic-bezier(0.3, 0.9, 0.3, 1), opacity 320ms ease-out; }
+/* Black, not the green-tinted shade they were made in: this screen never stands for a payment that has just been made. */
+.under { filter: brightness(0); opacity: 0.72; }
+/* Money that came without a word: a plain round coin of the same stuff as the studs. */
+.plain { position: absolute; inset: 27%; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff8ea, #d9cdb4 46%, #8f8672 100%); box-shadow: inset 0 0 0 0.28rem rgb(255 248 234 / 0.35), 0.5rem 0.75rem 1.1rem rgb(0 0 0 / 0.6); transition: transform 620ms cubic-bezier(0.3, 0.9, 0.3, 1), opacity 320ms ease-out; }
+
+/* Cashing out: they lift off the tray together, then leave the shop. */
+.tray[data-tray="lifted"] :is(.object, .plain) { transform: translate(-3%, -5%) scale(1.06); }
+.tray[data-tray="lifted"] .under { opacity: 0.4; transform: translate(9%, 12%); }
+.tray[data-tray="gone"] :is(.object, .plain) { opacity: 0; transform: translate(-46%, -190%) scale(1.5); transition: transform 560ms cubic-bezier(0.6, 0, 0.9, 0.5) calc(var(--i) * 45ms), opacity 120ms linear calc(440ms + var(--i) * 45ms); }
+.tray[data-tray="gone"] .under { opacity: 0; transform: translate(26%, 34%) scale(1.3); transition-delay: calc(var(--i) * 45ms); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tray[data-tray="resting"] :is(.object, .plain) { animation: land 340ms cubic-bezier(0.55, 0, 0.9, 0.55) calc(var(--i) * 55ms) backwards; }
+  .tray[data-tray="resting"] .under { animation: settle 340ms cubic-bezier(0.55, 0, 0.9, 0.55) calc(var(--i) * 55ms) backwards; }
+}
+@keyframes land { from { opacity: 0; transform: translate(-26%, -74%) scale(1.7); } 40% { opacity: 1; } }
+@keyframes settle { from { opacity: 0; } }
+
+/* What you type goes into a hollow in the surface. */
+.entry {
+  width: 100%; min-height: clamp(54px, 8.4cqh, 72px); margin-block: clamp(10px, 2cqh, 20px) 4px; padding: 0.6rem 1.1rem; border-radius: 18px; border: 0; resize: none;
+  font-size: clamp(1.25rem, 5.8cqw, 1.6rem); font-weight: 600; line-height: 1.35; color: var(--words); background: #0b0f10; box-shadow: inset 2px 3px 7px rgb(0 0 0 / 0.8), 0 0 0 1.5px var(--color-border);
+  user-select: text; -webkit-user-select: text;
+}
+.entry[data-kind="address"] { font-size: clamp(1rem, 4.4cqw, 1.25rem); font-variant-numeric: tabular-nums; }
+.entry::placeholder { color: var(--color-border); opacity: 1; }
+.entry[aria-invalid] { box-shadow: inset 2px 3px 7px rgb(0 0 0 / 0.8), 0 0 0 2px var(--color-amber); }
+.wrong { margin-top: 4px; font-size: clamp(1.0625rem, 4.8cqw, 1.35rem); font-weight: 600; line-height: 1.25; color: var(--color-amber); text-wrap: balance; }
+
+.phrase { counter-reset: word; width: 100%; margin-top: clamp(10px, 2cqh, 20px); display: grid; grid-template: repeat(6, auto) / 1fr 1fr; grid-auto-flow: column; column-gap: 20px; }
+.phrase li { counter-increment: word; display: flex; align-items: baseline; gap: 10px; padding-block: clamp(5px, 1.35cqh, 14px); border-bottom: 1px solid var(--color-divider); font-size: clamp(1.1875rem, 5.4cqw, 1.5rem); font-weight: 600; line-height: 1.2; user-select: text; -webkit-user-select: text; }
+.phrase li::before { content: counter(word); min-width: 1.35em; text-align: end; font-size: 0.78em; font-weight: 500; color: var(--quiet); font-variant-numeric: tabular-nums; }
+
+/* The number of the word stands as tall as the screen can spare. */
+.shell.shell[data-check] main > :nth-child(3) { --size: min(46cqh, 90cqw, 420px); }
+
+.shell .picks { grid-area: auto; width: 100%; margin-block: clamp(12px, 2.4cqh, 24px) 2px; display: grid; grid-template-columns: 1fr 1fr; }
+.shell .picks[data-one] { grid-template-columns: 1fr; margin-top: 8px; }
+
+.mark { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--color-key); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 2px 4px 8px rgb(0 0 0 / 0.5); }
+.mark[data-mark="stop"] { background: var(--color-amber); color: var(--color-ink); }
+.mark[data-mark="hidden"] { background: #0b0f10; color: var(--color-border); box-shadow: inset 2px 3px 6px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.13); }
+.mark svg { width: 22px; }
+.mark[data-mark="who"] svg { width: 27px; stroke-width: 2.4; }
+
+@container counter (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .shell.shell[data-owner="home"] main { grid-template-rows: auto auto minmax(24cqh, 1fr) minmax(0, auto) auto; }
+}
+
+/* A phone stood up gives the whole screen to the list. */
+.shell[data-owner="list"] .tray { visibility: hidden; }
+
+/* Wide: words on the left as on the counter, and what they are about on the right. */
+@container counter (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  .shell.shell[data-owner="home"] main { grid-template-rows: auto auto minmax(0, 1fr) minmax(0, auto) auto; }
+  .shell[data-owner="list"] .tray { visibility: visible; }
+  .shell .words > :is(.entry, .picks) { max-width: 540px; }
+  .shell[data-beside] .words { position: static; }
+  .shell[data-beside] .words > :is(.phrase, .picks) { position: absolute; top: 54%; left: calc(50% + 2cqw); translate: 0 -50%; width: min(48cqw - var(--pad), 620px); max-width: none; margin: 0; }
+  .phrase li { padding-block: clamp(6px, 2cqh, 22px); font-size: clamp(1.1875rem, 2.1cqw, 1.875rem); }
+}
+/* A phone on its side: the address and the wallet that knows it stand in one row. */
+@container counter (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .shell .words > .entry { min-height: 48px; margin-block: 6px 2px; padding-block: 0.35rem; }
+  .shell textarea.entry { font-size: 1.0625rem; }
+  .shell[data-state="cash"] .words { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+  .shell[data-state="cash"] .words > :not(.entry, .picks) { grid-column: 1 / -1; }
+  .shell[data-state="cash"] .picks { width: auto; margin: 6px 0 2px; white-space: nowrap; }
+  }
