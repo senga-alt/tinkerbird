@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useRef } from "react";
 import base from "@/components/counter/counter.module.css";
 import { Studs } from "@/components/studs/studs";
-import { useInView } from "./in-view";
 import css from "./landing.module.css";
+import { useReady } from "./ready";
 
 export function Closing() {
-  const at = useRef<HTMLElement>(null), seen = useInView(at);
+  const at = useRef<HTMLElement>(null), ready = useReady(at, 1800);
   return (
     <section ref={at} aria-label="Open your shop" className={`${base.shell} ${css.surface} ${css.closing}`} data-ground="listening" data-state="start" data-stage="object">
-      {seen && <Studs scene="closing" ground="listening" mood="still" figure={null} sign="stall" part={0} landing={null} />}
+      {ready && <Studs scene="closing" ground="listening" mood="still" figure={null} sign="stall" part={0} landing={null} />}
       <div className={base.screen}>
         <div className={base.region} data-stud="region" aria-hidden="true" />
         <div className={base.stage} data-stud="hub" />

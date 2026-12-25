@@ -9,8 +9,8 @@ import type { Payment, Step } from "@/lib/demo/payment";
 import { money } from "@/lib/money";
 import { FALL_MS, type Mood } from "@/lib/studs/field";
 import { VoicePlayer } from "@/lib/voice/player";
-import { useInView } from "./in-view";
 import css from "./landing.module.css";
+import { useReady } from "./ready";
 
 const kit = () => import("@/lib/demo/payment");
 const nap = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -27,12 +27,12 @@ const day = (at: number) => new Date(at).toLocaleDateString("en-GB", { day: "num
 type Scene = { state: string; ground: "listening" | "checking" | "paid" | "deaf"; mood: Mood; amount: string | null; landing?: string | null; level?: () => number };
 
 /** One screenful of the counter's own surface, with the landing page's words on it. */
-function Surface({ scene, label, children, id, className = "" }: { scene: Scene; label: string; children: ReactNode; id?: string; className?: string }) {
-  const at = useRef<HTMLElement>(null), seen = useInView(at);
+function Surface({ scene, label, children, id, className = "", afterMs = 0 }: { scene: Scene; label: string; children: ReactNode; id?: string; className?: string; afterMs?: number }) {
+  const at = useRef<HTMLElement>(null), ready = useReady(at, afterMs);
   const { state, ground, mood, amount, landing = null, level } = scene;
   return (
     <section ref={at} id={id} aria-label={label} className={`${base.shell} ${css.surface} ${className}`} data-ground={ground} data-state={state} data-stage="object">
-      {seen && <Studs scene={state} ground={ground} mood={mood} figure={amount} sign={null} part={0} landing={landing} level={level} />}
+      {ready && <Studs scene={state} ground={ground} mood={mood} figure={amount} sign={null} part={0} landing={landing} level={level} />}
       <div className={base.screen}>
         <div className={base.region} data-stud="region" aria-hidden="true" />
         {children}
@@ -165,7 +165,7 @@ function Fool({ real }: { real: () => Promise<Payment> }) {
 
   const all = tried.length === TRICKS.length, done = now?.why;
   return (
-    <Surface scene={scene} label="Try to fool it" id="fool" className={css.fool}>
+    <Surface scene={scene} label="Try to fool it" id="fool" className={css.fool} afterMs={1200}>
       <header className={css.head} data-stud="clear"><p>Front counter</p><p className={css.status}>Lemon, not paid</p></header>
       <Amount text="500.00" />
       <div className={`${base.stage} ${css.hand}`} data-stud="hub">{now && <Slip key={now.trick} trick={now.trick} refused={now.why !== null && !now.failed} />}</div>
