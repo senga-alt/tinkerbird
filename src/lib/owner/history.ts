@@ -83,9 +83,9 @@ export async function readPage(page: bigint, { on = BNB_USDT, ask = askNode, lan
     .map(({ address, topics, data, transactionHash, logIndex, blockNumber, blockHash, blockTimestamp }) => ({ address, topics, data, transactionHash, logIndex, blockNumber, blockHash, ...(blockTimestamp && { blockTimestamp }) }));
 }
 
-/** A page from our site. */
+/** A page from our site: a file if it came with the deployment, otherwise written on demand. */
 export async function getPage(page: bigint): Promise<Seen[]> {
-  const response = await fetch(`/api/past/${page}`, { signal: AbortSignal.timeout(40_000) });
+  const response = await fetch(`/past/${page}.json`, { signal: AbortSignal.timeout(40_000) });
   if (!response.ok) throw new Error(`page ${page}: ${response.status}`);
   return (await response.json()) as Seen[];
 }

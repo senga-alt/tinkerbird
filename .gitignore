@@ -43,3 +43,6 @@ next-env.d.ts
 # secrets
 *.key
 !.env.example
+
+# Taken over from the last deployment by tools/keep-past.mjs.
+/public/past/
