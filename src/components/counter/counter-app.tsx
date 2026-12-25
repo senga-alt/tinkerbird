@@ -1,0 +1,188 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Session, Snapshot } from "@/lib/counter/session";
+import { BAD_PAIRING, ELSEWHERE, failed, STARTING, taken, UNPAIRED, viewOf, type Action, type View } from "@/lib/counter/view";
+import { press, typed } from "@/lib/money";
+import { CounterScreen } from "./counter-screen";
+
+/** The screen is worked out again at least this often, so "2 minutes ago" stays true. */
+const LOOK_AGAIN_MS = 15_000;
+/** Another tab gets this long to let go before this one says so. */
+const HANDOVER_MS = 600;
+
+export type Now = { snapshot: Snapshot; at: number };
+
+/** Runs one counter in this tab, and only one. Returns what the screen needs. */
+function useCounter() {
+  const [before, setBefore] = useState<View>(STARTING);
+  const [live, setLive] = useState<Now | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [level, setLevel] = useState<() => number>(() => () => 0);
+  /** Answers "keep this counter or replace it?" while that is on screen. */
+  const [choose, setChoose] = useState<((replace: boolean) => void) | null>(null);
+
+  useEffect(() => {
+    let over = false;
+    let close = () => {};
+    let release = () => {};
+    const quit = new AbortController();
+    const until = new Promise<void>((resolve) => (release = resolve));
+
+    const run = async () => {
+      if (over) return;
+      setBefore(STARTING);
+      const { boot, keep, pairing } = await import("@/lib/counter/boot");
+      const found = await pairing(location.hash);
+      if (over) return;
+      if (found.kind === "none") return setBefore(UNPAIRED);
+      if (found.kind === "bad") return setBefore(BAD_PAIRING);
+      let paired = found.kind === "paired" ? found.pairing : found.kept;
+      if (found.kind === "taken") {
+        setBefore(taken(found.kept.name, found.fresh.name));
+        const replace = await new Promise<boolean>((resolve) => setChoose(() => resolve));
+        if (over) return;
+        setChoose(null);
+        setBefore(STARTING);
+        if (replace) keep((paired = found.fresh));
+      }
+      const counter = await boot(paired);
+      if (over) return counter.close();
+      close = counter.close;
+      const { session, level } = counter;
+      session.subscribe(() => setLive({ snapshot: session.getSnapshot(), at: Date.now() }));
+      setSession(session);
+      setLevel(() => level);
+      await session.start();
+      await until;
+    };
+    const start = () => run().catch(() => over || setBefore(failed("Check the internet, and that this browser isn’t in private mode. Then try again.")));
+
+    // Two tabs would announce every payment twice. The second waits, and takes over if the first closes.
+    const wait = setTimeout(() => setBefore(ELSEWHERE), HANDOVER_MS);
+    if (navigator.locks) {
+      navigator.locks.request("tinkerbird-counter", { signal: quit.signal }, () => { clearTimeout(wait); return start(); }).catch(() => {});
+    } else {
+      clearTimeout(wait);
+      void start();
+    }
+    // The owner's code can be scanned again while this page is open.
+    const again = () => location.hash.length > 1 && location.reload();
+    addEventListener("hashchange", again);
+    return () => { over = true; clearTimeout(wait); quit.abort(); removeEventListener("hashchange", again); close(); release(); setSession(null); setLive(null); };
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    let lock: WakeLockSentinel | undefined;
+    const stayAwake = () => void navigator.wakeLock?.request("screen").then((got) => (lock = got), () => {});
+    const seen = () => {
+      if (document.visibilityState === "hidden") return session.sleep();
+      session.wake();
+      stayAwake();
+    };
+    stayAwake();
+    document.addEventListener("visibilitychange", seen);
+    addEventListener("offline", session.offline);
+    addEventListener("online", session.online);
+    return () => {
+      document.removeEventListener("visibilitychange", seen);
+      removeEventListener("offline", session.offline);
+      removeEventListener("online", session.online);
+      void lock?.release().catch(() => {});
+    };
+  }, [session]);
+
+  const look = useCallback(() => setLive((was) => was && { ...was, at: Date.now() }), []);
+  return { before, live, session, look, level, choose };
+}
+
+export function CounterApp() {
+  return <CounterBoard {...useCounter()} />;
+}
+
+/** One running session on screen: what staff type and press goes in, what it knows comes out. */
+export function CounterBoard({ before, live, session, look, level, choose = null }: Omit<ReturnType<typeof useCounter>, "choose"> & { choose?: ((replace: boolean) => void) | null }) {
+  const [typing, setTyping] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const starting = useRef(false);
+
+  const view = live ? viewOf(live.snapshot, { typing, asking }, live.at) : before;
+  const { state, until } = view;
+  const at = live?.at;
+
+  useEffect(() => {
+    if (at === undefined) return;
+    const wait = until === null ? LOOK_AGAIN_MS : Math.min(LOOK_AGAIN_MS, Math.max(50, until - Date.now()));
+    const timer = setTimeout(look, wait);
+    return () => clearTimeout(timer);
+  }, [at, until, look]);
+
+  const act = useCallback(async (action: Action) => {
+    if (action.do === "retry" && (!session || session.getSnapshot().broken)) return location.reload();
+    if (action.do === "keep-counter" || action.do === "replace-counter") return choose?.(action.do === "replace-counter");
+    if (!session) return;
+    setAsking(action.do === "ask-cancel");
+    switch (action.do) {
+      // The sale on screen goes back to the list, where it keeps waiting.
+      case "new-sale": session.showSale(null); return setTyping("");
+      case "back": return setTyping(null);
+      case "start-sale": {
+        const due = typed(typing ?? "");
+        if (due === null || starting.current) return;
+        starting.current = true;
+        await session.startSale(due).then(() => setTyping(null)).finally(() => (starting.current = false));
+        return;
+      }
+      case "show": return session.showSale(action.sale);
+      case "cancel": return session.cancelSale(action.sale);
+      case "clear": return session.clear(action.tag);
+      case "accept-late": return session.acceptLate(action.tag);
+      case "match": return session.matchByHand(action.tag, action.sale);
+      case "clear-missed": return session.clearMissed();
+      case "sound-on": return void (await session.turnSoundOn());
+      case "screen-only": return session.screenOnly();
+      case "retry": return session.retry();
+    }
+  }, [session, typing, choose]);
+
+  // Back on a phone goes back to the list, instead of closing the counter.
+  const away = typing !== null || Boolean(live?.snapshot.saleId);
+  useEffect(() => {
+    if (!session) return;
+    const inside = Boolean((history.state as { away?: true } | null)?.away);
+    if (away && !inside) history.pushState({ ...history.state, away: true }, "");
+    else if (!away && inside) history.back();
+    const back = () => {
+      if ((history.state as { away?: true } | null)?.away || !away) return;
+      setTyping(null);
+      setAsking(false);
+      session.showSale(null);
+    };
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, [away, session]);
+
+  const key = useCallback((pressed: string) => setTyping((was) => press(was ?? "", pressed)), []);
+
+  // A computer or tablet with a keyboard can type the amount.
+  useEffect(() => {
+    if (state !== "entry") return;
+    const down = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (/^[\d.]$/.test(event.key)) key(event.key);
+      else if (event.key === "Backspace") key("back");
+      else if (event.key === "Escape") void act({ do: "back" });
+      // On a focused button, Enter already presses that button.
+      else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) void act({ do: "start-sale" });
+      else return;
+      event.preventDefault();
+    };
+    addEventListener("keydown", down);
+    return () => removeEventListener("keydown", down);
+  }, [state, key, act]);
+
+  const sale = view.stage === "code" && live ? live.snapshot.sales.find((s) => s.id === view.saleId) : undefined;
+  const code = session && sale ? `${location.origin}/pay#${session.offer(sale)}` : null;
+  return <CounterScreen view={view} counter={live?.snapshot.counter ?? "Counter"} code={code} onAction={(action) => void act(action)} onKey={key} onSound={() => void session?.turnSoundOn()} level={level} />;
+}

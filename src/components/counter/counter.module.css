@@ -1,0 +1,221 @@
+/* The counter: one surface of studs, and everything else set into it. One state fills the screen, and nothing
+   scrolls. The amount keeps its place in every state, so the eye never has to look for it. */
+
+.shell {
+  --words: var(--color-paper);
+  --quiet: var(--color-paper-quiet);
+  --lift: rgb(0 0 0 / 0.55);
+  container: counter / size;
+  position: relative;
+  height: var(--counter-height, 100dvh);
+  overflow: hidden;
+  color: var(--words);
+  background: linear-gradient(var(--stud-listening-top), var(--stud-listening-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+/* Behind the studs, and all there is on a phone that can't draw them. */
+.shell[data-ground="asleep"] { background: linear-gradient(var(--stud-asleep-top), var(--stud-asleep-bottom)); }
+.shell[data-ground="paid"] { --quiet: var(--color-paper); --lift: rgb(0 30 18 / 0.6); background: linear-gradient(var(--stud-paid-top), var(--stud-paid-bottom)); }
+.shell[data-ground="stop"] { --words: var(--color-ink); --quiet: var(--color-ink); --lift: rgb(90 48 0 / 0.42); background: linear-gradient(var(--stud-stop-top), var(--stud-stop-bottom)); }
+.shell[data-ground="deaf"] { --quiet: var(--color-paper); background: linear-gradient(var(--stud-deaf-top), var(--stud-deaf-bottom)); }
+
+.screen {
+  --pad: clamp(16px, 5.6cqw, 40px);
+  --gap: clamp(6px, 1.7cqh, 18px);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  row-gap: var(--gap);
+  height: 100%;
+  padding: max(14px, env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.screen > * { grid-column: 1; min-width: 0; }
+.screen:focus { outline: none; }
+.region { grid-row: 2 / 4; margin: -4px calc(-1 * var(--pad)); pointer-events: none; }
+
+.head { grid-row: 1; display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: clamp(1rem, 4.6cqw, 1.3rem); line-height: 1.2; }
+.head h1 { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head p { display: flex; align-items: center; gap: 0.5em; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.head p::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: currentColor; }
+.shell[data-ground="checking"] .head p::before { background: var(--color-amber); }
+.shell:is([data-ground="asleep"], [data-ground="deaf"], [data-deaf]) .head p::before { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.muted { position: relative; padding: 3px 12px; font-weight: 600; background: var(--color-amber); color: var(--color-ink); border-radius: 99px; }
+.muted::after { content: ""; position: absolute; inset: -10px -6px; }
+.shell[data-ground="stop"] .muted { background: var(--color-ink); color: var(--color-amber); }
+
+/* As large as the figure allows, up to what the screen can spare. Digits stand 0.68 of this size.
+   The studs draw it; this keeps its place, and shows it wherever they can't. */
+.amount {
+  --room: calc(100cqw - 2 * var(--pad) - 4.1rem);
+  --size: min(var(--room) / var(--ems), 19cqh, 170px);
+  grid-row: 2;
+  display: flex; align-items: flex-end; gap: 0.6rem;
+  white-space: nowrap;
+  padding-block: 0.25rem;
+}
+.amount span { font-size: var(--size); font-weight: 700; font-stretch: 85%; line-height: 0.74; letter-spacing: 0.012em; font-variant-numeric: tabular-nums lining-nums; }
+.amount small { font-size: clamp(1.125rem, 5cqw, 1.5rem); font-weight: 600; line-height: 1; padding-bottom: 0.1em; }
+/* A long figure takes the whole width, and its unit goes underneath. */
+.amount[data-long] { --room: calc(100cqw - 2 * var(--pad)); flex-direction: column; align-items: flex-start; }
+.amount[data-quiet] { opacity: 0.75; }
+.shell[data-studs="on"] .amount span { color: transparent; }
+
+.stage { grid-row: 3; position: relative; min-height: 0; }
+
+/* Object and shadow share one square frame that fills the stage. */
+.layer { pointer-events: none; position: absolute; top: 50%; left: 50%; width: auto; height: min(124%, 112cqw); max-width: none; aspect-ratio: 1; translate: -50% -50%; }
+/* Black, not the green-tinted shade it was made in: nothing green may show before the money is final. */
+.above, .closing { filter: brightness(0); }
+.code {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  height: min(100%, 100cqw - 2 * var(--pad), 430px); width: auto; aspect-ratio: 1;
+  background: var(--color-white); border-radius: clamp(14px, 4.6cqw, 24px);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 10px 18px 34px rgb(0 0 0 / 0.6), 2px 3px 6px rgb(0 0 0 / 0.5);
+}
+
+.words { grid-row: 4; position: relative; display: grid; justify-items: start; }
+.word { font-size: clamp(2.25rem, min(14cqw, 7.4cqh), 4.25rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em; }
+.headline { font-size: clamp(2rem, min(11.4cqw, 6.2cqh), 3.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+.shell[data-state="ready"] .headline { font-size: clamp(2.75rem, min(16cqw, 8.4cqh), 5rem); }
+.tag { font-size: clamp(1.125rem, 5cqw, 1.5rem); font-weight: 600; line-height: 1.2; margin-bottom: 2px; }
+.message { margin-top: clamp(3px, 0.8cqh, 8px); font-size: clamp(1.125rem, min(5.4cqw, 2.9cqh), 1.625rem); font-weight: 600; line-height: 1.24; text-wrap: balance; }
+.detail { font-size: clamp(1rem, min(4.4cqw, 2.4cqh), 1.3rem); font-weight: 500; line-height: 1.3; margin-top: 2px; color: var(--quiet); text-wrap: balance; }
+
+/* Things to press stand on the surface under the same lamp, lit from the upper left. Pressing one sets it down. */
+.buttons { grid-row: 5; display: flex; gap: 12px; }
+.buttons:empty { display: none; }
+.buttons :is(button, a), .keypad button {
+  --face: var(--color-key);
+  --edge: rgb(255 255 255 / 0.16);
+  position: relative;
+  flex: 1; min-height: clamp(50px, 8.4cqh, 72px); padding: 0 12px; border-radius: 99px;
+  font-size: clamp(1.125rem, 5.2cqw, 1.45rem); font-weight: 600; line-height: 1.1;
+  color: var(--color-paper);
+  background: linear-gradient(color-mix(in oklab, var(--face) 90%, white), color-mix(in oklab, var(--face) 84%, black));
+  box-shadow: inset 0 1px 0 var(--edge), inset 0 -2px 3px rgb(0 0 0 / 0.18), 3px 10px 20px -4px var(--lift), 1px 3px 5px var(--lift);
+  transition: translate 110ms ease-out, box-shadow 110ms ease-out, filter 110ms ease-out;
+  touch-action: manipulation;
+}
+.buttons .main { flex: 1.35; --face: #f6ecd8; --edge: #fff; color: var(--color-ink); }
+.shell[data-ground="stop"] .main { --face: #2b1e0e; --edge: rgb(255 255 255 / 0.2); color: var(--color-paper); }
+.shell[data-ground="stop"] .other { --face: #ffdc9f; --edge: #fff; color: var(--color-ink); }
+.shell[data-ground="deaf"] .other { --face: #8d2c1e; }
+.buttons :is(button:not(:disabled), a):active, .keypad button:active {
+  translate: 1px 3px;
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3), 0 1px 2px var(--lift);
+}
+.buttons button:disabled { background: none; color: var(--quiet); box-shadow: inset 0 0 0 2px var(--color-border); cursor: default; }
+.shell[data-ground="stop"] .buttons button:disabled { box-shadow: inset 0 0 0 2px var(--color-ink); color: var(--color-ink); }
+@media (hover: hover) {
+  .buttons :is(button:not(:disabled), a):hover, .keypad button:hover, .rows button:hover { filter: brightness(1.09); }
+}
+.shell button:focus-visible { outline: 3px solid var(--words); outline-offset: 3px; }
+
+.keypad { position: absolute; inset: 0; margin: auto 0 0; height: min(100%, 470px); display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, 1fr); gap: clamp(8px, 1.5cqh, 14px); }
+.keypad button { min-height: 0; border-radius: clamp(20px, 4.4cqh, 40px); font-size: clamp(1.75rem, min(9cqw, 5cqh), 2.75rem); font-weight: 500; display: grid; place-items: center; }
+.keypad svg { width: 1.05em; }
+
+.shell[data-stage="list"] .screen { grid-template-rows: auto auto minmax(0, 1fr) minmax(0, auto) auto; }
+.shell[data-stage="list"] .words { display: flex; flex-direction: column; align-items: flex-start; min-height: 0; }
+/* The list scrolls, so no sale is ever out of reach. It fades out where there is more. */
+.rows { overflow-y: auto; overscroll-behavior: contain; min-height: 0; scrollbar-width: none; touch-action: pan-y; }
+.rows[data-more] { mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
+.rows { display: grid; width: 100%; margin-top: clamp(4px, 1.4cqh, 14px); }
+.rows li + li { border-top: 1px solid var(--color-divider); }
+.rows :is(div, button) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: start; border-radius: 12px; }
+.rows b { display: block; font-size: clamp(1.125rem, 5cqw, 1.4rem); font-weight: 600; line-height: 1.15; }
+.rows small { display: block; font-size: clamp(0.9375rem, 4cqw, 1.1rem); font-weight: 500; line-height: 1.25; color: var(--quiet); }
+.rowAmount { font-variant-numeric: tabular-nums; }
+/* A hollow in the surface. Empty until the money is final, then green with the object in it. */
+.well { position: relative; width: 44px; height: 44px; border-radius: 50%; background: #0b0f10; box-shadow: inset 2px 3px 6px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.13); }
+.rows button .well:not([data-paid])::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 3px dotted var(--color-amber); }
+.well[data-paid] { background: var(--color-landed); }
+.well img { position: absolute; inset: -14%; width: 128%; height: 128%; max-width: none; translate: 9% 9%; filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 0.45)); }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Wide: a tablet on its side or a computer. Words on the left, the picture on the right. */
+@container counter (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  .screen { --pad: clamp(20px, 3.4cqw, 56px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4cqw; grid-template-rows: auto auto minmax(0, 1fr) auto auto; padding-bottom: var(--pad); }
+  .head { grid-column: 1 / -1; }
+  .region { grid-area: 2 / 1 / 6 / -1; margin: -4px calc(-1 * var(--pad)) calc(-1 * var(--pad)); }
+  .amount { --room: calc(50cqw - var(--pad) - 6rem); --size: min(var(--room) / var(--ems), 34cqh, 340px); padding-top: 2cqh; }
+  .amount[data-long] { --room: calc(50cqw - var(--pad)); }
+  .amount small { font-size: clamp(1.25rem, 2.2cqw, 2rem); }
+  .stage { grid-area: 2 / 2 / 6 / 3; }
+  .words, .buttons { justify-self: start; }
+  .shell[data-stage="list"] .words { width: min(100%, 540px); }
+  .word { font-size: clamp(2.5rem, min(6.6cqw, 13cqh), 6.5rem); }
+  .headline { font-size: clamp(2.25rem, min(5cqw, 10cqh), 5rem); max-width: 12ch; }
+  .shell[data-state="ready"] .headline { font-size: clamp(3rem, min(8cqw, 16cqh), 8rem); }
+  .tag { font-size: clamp(1.25rem, 2cqw, 1.75rem); }
+  .layer { height: min(106%, 52cqw); }
+  .code { height: min(100%, 40cqw, 600px); }
+  .message { font-size: clamp(1.25rem, 2cqw, 1.875rem); max-width: 26ch; }
+  .detail { font-size: clamp(1rem, 1.5cqw, 1.375rem); max-width: 34ch; }
+  .buttons { width: min(100%, 540px); }
+  .buttons :is(button, a) { font-size: clamp(1.125rem, 1.6cqw, 1.5rem); }
+  .keypad { height: min(100%, 620px); max-width: 560px; margin: auto; }
+  .rows { width: min(100%, 540px); }
+}
+
+/* The smallest phones: the code needs 240px, so the figure and the gaps give way. */
+@container counter (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .screen { --gap: 6px; padding-top: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .amount { --size: min(var(--room) / var(--ems), 16cqh, 150px); }
+  .rows :is(div, button) { min-height: 48px; }
+}
+
+/* A phone on its side: the words give way and scroll, so the buttons are always there to press. */
+@container counter (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .screen { --gap: 4px; padding-top: 8px; padding-bottom: 12px; grid-template-rows: auto auto minmax(0, 1fr) minmax(0, auto) auto; }
+  .region { margin-bottom: -12px; }
+  .amount { --size: min(var(--room) / var(--ems), 27cqh, 150px); padding-top: 0; }
+  .words { min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .headline { font-size: clamp(1.625rem, 8.4cqh, 2.25rem); max-width: none; }
+  .shell[data-state="ready"] .headline { font-size: 2.25rem; }
+  .word { font-size: clamp(2rem, 11cqh, 3rem); }
+  .tag { font-size: 1.125rem; margin: 0; }
+  .message { font-size: 1.125rem; margin-top: 2px; max-width: none; }
+  .detail { font-size: 1rem; max-width: none; }
+  .buttons :is(button, a) { min-height: 48px; }
+  .rows :is(div, button) { min-height: 48px; }
+}
+
+/* A sliver of a screen, or a very large zoom. Everything stands in one column and scrolls, without the studs. */
+@container counter (max-height: 330px) {
+  .screen { display: flex; flex-direction: column; overflow-y: auto; }
+  .region { display: none; }
+  .stage { flex: none; }
+  .stage[data-stage="none"], .stage[data-stage="list"] { display: none; }
+  .stage[data-stage="keypad"] { height: 232px; }
+  .stage:is([data-stage="code"], [data-stage="near"], [data-stage="object"]) { height: 248px; }
+  .code { height: min(240px, 100cqw - 2 * var(--pad)); }
+  .keypad { height: 100%; margin: 0; max-width: none; }
+  .words, .buttons, .rows { flex: none; width: 100%; overflow: visible; }
+  .shell[data-studs="on"] .amount span { color: var(--words); }
+}
+
+/* The object drops along the light into its shadow. The surface turns green from where it touches (studs.tsx). */
+.closing { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .above { animation: near 900ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .shell[data-state="heard"] .object { animation: land 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards, bounce 260ms ease-out 340ms; }
+  .shell[data-state="heard"] .landed { animation: settle 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards; }
+  /* Nothing says paid before the object touches down. */
+  .shell[data-state="heard"] :is(.head p, .message, .detail, .buttons) { animation: hold 340ms step-end backwards; }
+  .shell[data-state="heard"] .closing { animation: close 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards; }
+}
+@keyframes near { from { opacity: 0; transform: translate(16%, 20%) scale(1.5); } }
+@keyframes land { from { transform: translate(-26%, -74%) scale(1.7); } }
+@keyframes bounce { 35% { transform: translate(-1.2%, -2.4%) scale(1.025); } }
+@keyframes settle { from { opacity: 0; } }
+@keyframes hold { from { opacity: 0; } }
+@keyframes close { from { opacity: 1; } }
+
+@media (forced-colors: active) {
+  .buttons button, .keypad button, .muted { border: 2px solid ButtonText; }
+  .shell[data-studs="on"] .amount span { color: CanvasText; }
+}
