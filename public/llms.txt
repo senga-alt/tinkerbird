@@ -1,0 +1,20 @@
+# Tinkerbird
+
+> A spare phone says when your USDT has really landed. It can't spend it, and the chain can't say whose it is.
+
+A shop's staff open a sale on a spare phone. The customer scans its code and pays USDT on BNB Chain through AnomaPay. The phone opens the payment with a key that can only listen, checks it, waits until two separate node operators say it is final, then says the amount and the sale's word out loud. A fake receipt gets silence.
+
+- `/` plays one real payment again: the browser fetches it from BNB Chain, opens it and checks it. Then it offers three ways to try to fool the counter.
+- `/owner` is the owner's phone: make a shop, give counters their codes, see takings, back up with 12 words, cash out.
+- `/counter` is the spare phone. `/pay` is the customer's page.
+
+## Proof
+
+- [A real payment of 0.05 USDT](https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff), 25 December 2026. The counter turned green 20.0 seconds after Pay was pressed.
+- [The same money cashed out](https://bscscan.com/tx/0x7cd416a34fdaa7c31b0588610a79f748efb6ea1e2f972c508e145f01696069ab): 0.03625 USDT arrived after AnomaPay's fee of 0.01375.
+- Both were made in desktop Chrome with a scripted wallet, not on a phone.
+
+## What it doesn't hide
+
+- Paying from an ordinary wallet shows who paid and how much. Only the shop is hidden.
+- AnomaPay's server sees the payments it makes proofs for.
