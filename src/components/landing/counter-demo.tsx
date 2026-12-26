@@ -44,8 +44,9 @@ function Surface({ scene, label, children, id, className = "", afterMs = 0 }: { 
   );
 }
 
-function Amount({ text }: { text: string }) {
-  return <p className={base.amount} data-long={text.length > 5 || undefined} style={{ "--ems": ems(text) } as CSSProperties}><span data-stud="figure">{text}</span><small data-stud="clear">USDT</small></p>;
+/** `said`: the words below read it out, together with what it was for. */
+function Amount({ text, said = false }: { text: string; said?: boolean }) {
+  return <p className={base.amount} aria-hidden={said || undefined} data-long={text.length > 5 || undefined} style={{ "--ems": ems(text) } as CSSProperties}><span data-stud="figure">{text}</span><small data-stud="clear">USDT</small></p>;
 }
 
 /** What the page shows by itself before anybody presses: the same payment, landing once, without a sound. */
@@ -124,7 +125,7 @@ export function CounterDemo() {
     <>
       <Surface scene={scene} label="Tinkerbird" className={css.hero}>
         <header className={css.head} data-stud="clear"><p className={css.logo}><Mark />Tinkerbird</p>{paid ? <p className={css.status}>{phase.at === "heard" ? "Heard just now" : "Heard earlier"}</p> : <Link href="/owner">Open your shop</Link>}</header>
-        {scene.amount && <Amount text={scene.amount} />}
+        {scene.amount && <Amount text={scene.amount} said />}
         <div className={base.stage} data-stud="hub">
           {phase.at === "asking" && <Layer word="ukulele" layer="near" className={`${base.layer} ${base.above}`} />}
           {word && (
@@ -137,6 +138,7 @@ export function CounterDemo() {
         </div>
         <div className={base.words} data-stud="clear" aria-live="polite">
           {!paid && <h1 className={`${base.headline} ${css.claim}`} data-small={!opening || undefined}>{phase.at === "failed" ? "I can’t hear right now." : step ? step[0] : "Hear when your USDT has really landed."}</h1>}
+          {paid && <p className={css.sr}>{scene.amount} USDT.</p>}
           {paid && <h1 className={base.word}>{capital(paid.word)}</h1>}
           <p className={base.message}>{phase.at === "failed" ? "I couldn’t reach BNB Chain, and I won’t guess." : step ? ("slow" in phase && phase.slow ? "The connection is slow. Still trying." : step[1]) : paid ? (phase.at === "heard" ? "Paid and final." : "Paid earlier. Not a new payment.") : "A spare phone on the counter says it out loud. It can’t spend your money, and the chain can’t show whose shop was paid."}</p>
           {opening && <p className={base.detail} aria-live="off">{replay ? "Built on AnomaPay. This ukulele is a real payment from 25 December, replayed." : "Built on AnomaPay, for shops that take USDT. Try it here without a wallet."}</p>}
