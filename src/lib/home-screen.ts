@@ -61,6 +61,6 @@ export async function keepOffline(page: AppPage): Promise<boolean> {
   return new Promise((resolve) => {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = ({ data }) => resolve(data === true);
-    active!.postMessage({ keep: page, files: [...new Set([...loaded(), ...pictures, `/icons/${page.slice(1)}-192.png?2`])] }, [port2]);
+    active!.postMessage({ keep: page, files: [...new Set([...loaded(), ...pictures, `/icons/${page.slice(1)}-192.png?3`])] }, [port2]);
   });
 }
