@@ -58,12 +58,16 @@ It looks for every part of the shop's own address, and for anything else that is
 
 ### Does it work with real money?
 
-Yes, so far on a computer. Real USDT on BNB Chain, 25 December 2026. Both transactions were made in desktop Chrome with a scripted wallet, and one demo wallet played both the customer and the owner.
+Yes, and between two real phones. On 26 December 2026 an iPhone with Binance Wallet paid for a croissant. The counter, an Android phone, turned green and said "Ten cents. Croissant." It was our own test, on the live site with real USDT, and both phones recorded their screens.
 
 | What | Time | Transaction |
 |---|---|---|
-| 0.05 USDT paid to a new shop; the counter turned green | 20.0 s after Pay | [0x787b…76ff](https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff) |
-| The same money cashed out, less AnomaPay's fee of 0.01375 | 15.5 s after Cash out | [0x7cd4…69ab](https://bscscan.com/tx/0x7cd416a34fdaa7c31b0588610a79f748efb6ea1e2f972c508e145f01696069ab) |
+| **0.10 USDT paid from an iPhone to an Android counter** | Green 21.4 s after the customer signed | [0xdb3a…e5b2](https://bscscan.com/tx/0xdb3ab61b625c6faa46ce5eeda1364411ba56f3b0df587a1e0f1b8ea8c952e5b2) |
+| That money cashed out from the owner's page on a computer, less AnomaPay's fee of 0.013628 | 16.8 s after Cash out | [0x0cd0…8b26](https://bscscan.com/tx/0x0cd07c8cf1c055e4022695df401c225522f70df040047f1cf4de6ac53c348b26) |
+| 25 December, on a computer: 0.05 USDT paid to a new shop | Green 20.0 s after Pay | [0x787b…76ff](https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff) |
+| That money cashed out, less AnomaPay's fee of 0.01375 | 15.5 s after Cash out | [0x7cd4…69ab](https://bscscan.com/tx/0x7cd416a34fdaa7c31b0588610a79f748efb6ea1e2f972c508e145f01696069ab) |
+
+The 25 December payment and its cash-out were made in desktop Chrome with a scripted wallet, and one demo wallet played both the customer and the owner. The croissant's counter is newer and its key isn't published, so it isn't in the list of 26.
 
 In an earlier test on a computer, two counters heard 22 of 22 real payments with no false announcement. Half were heard within 19.8 seconds, 20 within 27.1, and the slowest took 37.4. An ordinary transfer is final in about 2 seconds, so hiding the shop costs time.
 
@@ -75,7 +79,7 @@ In an earlier test on a computer, two counters heard 22 of 22 real payments with
 - Cashing out shows the wallet and the amount. Right after a sale, someone could connect the two.
 - A voice can be faked by another phone. The counter's own screen decides.
 - Someone who copies a counter's code can hear that counter's payments. The counter notices only when the copy opens a sale of its own.
-- It hasn't been tested on a real phone, or with a wallet app a customer would use.
+- On real phones it has made one sale: Binance Wallet on an iPhone, paying an Android counter. Other wallet apps, an iPhone as the counter and a full day on a shop counter haven't been tried.
 - Payments from AnomaPay's own app don't carry the sale's secret. Staff match those by hand, and they never turn the screen green.
 
 The listening keys in [`src/lib/demo/payment.ts`](src/lib/demo/payment.ts) and [`public/payments.json`](public/payments.json) are published on purpose, so anyone can open those payments. They can't spend, and nobody uses those counters any more.
