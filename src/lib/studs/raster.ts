@@ -31,12 +31,16 @@ const SIGNS: Record<Sign, (c: Pen, part: number) => void> = {
   clock: (c) => { c.lineWidth = 10; arc(c, 50, 50, 40); line(c, [50, 26], [50, 51], [67, 61]); },
   twice: (c) => { c.lineWidth = 10; arc(c, 35, 35, 25); c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); c.arc(63, 63, 38, 0, 7); c.fill(); c.restore(); arc(c, 63, 63, 27); line(c, [63, 51], [63, 75]); line(c, [51, 63], [75, 63]); },
   part: (c, part) => {
-    // Drawn on a wide strip: what landed stands up, what is missing is only an outline.
-    c.lineWidth = 3.4; c.globalAlpha = 0.7; c.beginPath(); c.roundRect(3, 36, 94, 28, 14); c.stroke();
-    c.globalAlpha = 1; c.save(); c.beginPath(); c.roundRect(3, 36, 94, 28, 14); c.clip(); // However little has landed, some of it shows.
-    c.fillRect(0, 30, 3 + 94 * Math.max(part, 0.07), 40); c.restore();
+    // A coin: the slice that landed stands up, and the rest is only an outline. However little landed, some of it shows.
+    const to = Math.min(0.94, Math.max(part, 0.06)) * 360 - 90;
+    c.lineWidth = 5; arc(c, 50, 50, 43);
+    c.beginPath(); c.moveTo(50, 50); c.arc(50, 50, 43, -Math.PI / 2, (to * Math.PI) / 180); c.closePath(); c.fill();
   },
-  gap: (c) => { c.lineWidth = 9; for (const [x, h] of [[8, 14], [25, 30], [75, 30], [92, 14]] as const) line(c, [x, 50 - h], [x, 50 + h]); for (const x of [42, 58]) { c.beginPath(); c.arc(x, 50, 4.2, 0, 7); c.fill(); } },
+  // A coin that may or may not be there.
+  gap: (c) => {
+    c.lineWidth = 8; for (let i = 0; i < 8; i += 1) arc(c, 50, 50, 43, i * 45 + 11, i * 45 + 34);
+    c.save(); c.translate(24, 22); c.scale(0.54, 0.54); SIGNS.question(c, 0); c.restore();
+  },
   scan: (c) => {
     c.lineWidth = 9;
     for (const [x, y, sx, sy] of [[8, 8, 1, 1], [92, 8, -1, 1], [8, 92, 1, -1], [92, 92, -1, -1]] as const) line(c, [x, y + 24 * sy], [x, y], [x + 24 * sx, y]);
@@ -102,7 +106,7 @@ export function cover(field: StudField, pitch: number, figure: Figure | null, si
   }
   if (sign && sign.box.w > 0) {
     const { box } = sign;
-    const side = sign.sign === "part" ? Math.min(box.w, box.h * 2.6) : Math.min(box.w, box.h, 600) * 0.84;
+    const side = Math.min(box.w, box.h, 600) * 0.84;
     c.save();
     c.translate(box.x + (box.w - side) / 2, box.y + (box.h - side) / 2);
     c.scale(side / 100, side / 100);

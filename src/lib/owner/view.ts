@@ -123,7 +123,7 @@ export function viewOf(page: Page, now: number): View {
     const coins = pickCoins(here), rest = here.length - coins.length;
     const shown = { ...none, amount: money(sum(coins)), status: "Cash out" };
     if (cash.at === "pricing") return { ...shown, key: "cash-pricing", tray: lay(coins), headline: "One moment.", message: "Asking AnomaPay for its price.", buttons: [back] };
-    if (cash.at === "blocked") { const [headline, message] = CASH_WHY[cash.why]; return { ...shown, key: `cash-${cash.why}`, sign: cash.why === "offline" ? "gap" : "stop", headline, message, buttons: [back, ...(cash.why === "small" ? [] : [{ label: "Try again", action: { do: "price" }, main: true } satisfies Button])] }; }
+    if (cash.at === "blocked") { const [headline, message] = CASH_WHY[cash.why]; return { ...shown, key: `cash-${cash.why}`, sign: cash.why === "offline" ? "rings-off" : "stop", headline, message, buttons: [back, ...(cash.why === "small" ? [] : [{ label: "Try again", action: { do: "price" }, main: true } satisfies Button])] }; }
     if (cash.at === "ready") return {
       ...shown, key: "cash-ready", amount: money(sum(cash.coins) - cash.fee), tray: lay(cash.coins), headline: `Send it to ${short(cash.to)}?`, message: `${money(sum(cash.coins))}, less AnomaPay’s fee of ${money(cash.fee)}.`,
       detail: `BNB Chain will show this amount arriving there. Right after a sale, someone could connect the two.${rest > 0 ? ` These are your ${MOST_COINS} largest payments. ${rest} more can follow.` : ""}`,
