@@ -41,7 +41,7 @@ export class VoicePlayer {
   private meter: AnalyserNode | undefined;
   private readonly samples = new Float32Array(512);
   private readonly bytes = new Map<string, ArrayBuffer>();
-  private readonly decoded = new Map<string, AudioBuffer>();
+  private readonly decoded = new Map<string, Promise<AudioBuffer>>();
   private readonly texts = new Map<string, string>();
   private queue: Promise<unknown> = Promise.resolve();
   private readonly base: string;
@@ -126,6 +126,12 @@ export class VoicePlayer {
     return done === names.length;
   }
 
+  /** Unpacks clips before they are needed. Left until the money lands, it holds a slow phone up for longer than the fall. */
+  async ready(clips: readonly string[]): Promise<void> {
+    const context = this.context;
+    if (context) await Promise.all(clips.map((clip) => this.decode(clip, context).catch(() => undefined)));
+  }
+
   /**
    * Says one sentence. Sentences wait their turn, so two sales never talk over each other.
    * Put "call" or "wait" first for the sound before the words. Pass `text` from `phrase()` so the fallback can read it.
@@ -153,8 +159,10 @@ export class VoicePlayer {
     const context = this.context;
     const buffers = await Promise.all(clips.map((clip) => this.decode(clip, context)));
 
-    // Everything is placed on the audio clock before it starts, so a busy phone can't open a gap.
-    const start = context.currentTime + Math.min(1, Math.max(0.05, (from - performance.now()) / 1000));
+    // Everything is placed on the audio clock before it starts, so a busy phone can't open a gap. A speaker plays what it
+    // is given a little later, a cheap one by a fifth of a second, so it is given everything that much sooner.
+    const late = (context.baseLatency || 0) + (context.outputLatency || 0);
+    const start = context.currentTime + Math.min(1, Math.max(0.05, (from - performance.now()) / 1000 - late));
     let at = start;
     buffers.forEach((buffer, index) => {
       const before = clips[index - 1];
@@ -185,13 +193,14 @@ export class VoicePlayer {
     return this.context.state === "running";
   }
 
-  private async decode(name: string, context: AudioContext): Promise<AudioBuffer> {
+  private decode(name: string, context: AudioContext): Promise<AudioBuffer> {
     const known = this.decoded.get(name);
     if (known) return known;
     // decodeAudioData empties the buffer it is given, so hand it a copy.
-    const buffer = await context.decodeAudioData((await this.fetchClip(name)).slice(0));
-    this.decoded.set(name, buffer);
-    return buffer;
+    const work = this.fetchClip(name).then((bytes) => context.decodeAudioData(bytes.slice(0)));
+    this.decoded.set(name, work);
+    work.catch(() => this.decoded.delete(name));
+    return work;
   }
 
   private async fetchClip(name: string): Promise<ArrayBuffer> {

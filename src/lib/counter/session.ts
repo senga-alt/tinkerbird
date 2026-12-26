@@ -59,6 +59,7 @@ export type Snapshot = {
 type Voice = {
   unlock: () => Promise<boolean>;
   preload: () => Promise<boolean>;
+  ready: (clips: readonly string[]) => Promise<void>;
   say: (clips: readonly string[], text?: string, from?: number) => Promise<Spoken>;
 };
 
@@ -109,6 +110,11 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
     if ((await voice.say(clips, text, from)) === "failed") set({ sound: "off" });
   };
 
+  /** What a sale paid in full will need to say, unpacked ahead so that the chime can meet the object as it lands. */
+  const prepare = (sale: Sale, arrived: bigint) => {
+    void voice.ready(["call", ...announcement({ kind: "heard", sale, arrived, total: arrived, extra: 0n, payments: 1 }, BNB_USDT.tokenDecimals).clips]);
+  };
+
   async function start() {
     if (started) return;
     started = true;
@@ -130,6 +136,7 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
     stopListening = hear(key, {
       onSeen: (coin) => {
         void matchSale(coin.seed, state.sales, address).then((sale) => {
+          if (sale) prepare(sale, coin.amount);
           if (state.payments.some((p) => p.tag === coin.tag)) return;
           set({ checking: [...state.checking.filter((c) => c.tag !== coin.tag), { tag: coin.tag, saleId: sale?.id ?? null, amount: coin.amount, stuck: false }] });
         });
@@ -227,6 +234,7 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
       }
       await reload();
       set({ saleId: sale.id });
+      prepare(sale, due);
     },
     showSale: (id: string | null) => set({ saleId: id }),
     async cancelSale(id: string) {

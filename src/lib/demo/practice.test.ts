@@ -5,7 +5,7 @@ import { decodeOffer } from "../shop/sale-link";
 import { guide } from "./guide";
 import { half, practise, type Practice } from "./practice";
 
-vi.mock("../voice/player", () => ({ VoicePlayer: class { level = () => 0; unlock = async () => true; preload = async () => true; say = async () => "spoken"; } }));
+vi.mock("../voice/player", () => ({ VoicePlayer: class { level = () => 0; unlock = async () => true; preload = async () => true; ready = async () => {}; say = async () => "spoken"; } }));
 const DOLLAR = 10n ** 18n;
 let desk: Practice;
 const screen = () => viewOf(desk.session.getSnapshot(), { typing: null, asking: false }, Date.now());

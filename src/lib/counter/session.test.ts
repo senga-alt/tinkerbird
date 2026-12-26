@@ -10,12 +10,12 @@ import { createSession, SALE_MS, type Session } from "./session";
 import { FRESH_MS, viewOf, type Local } from "./view";
 
 const DOLLAR = 10n ** 18n, ADDRESS = "counter-address";
-let n = 0, clock = 0, book: Book, session: Session, events: ListenerEvents, said: string[], sounds: string[], place: Place, spoken: "clips" | "failed", hears: number;
+let n = 0, clock = 0, book: Book, session: Session, events: ListenerEvents, said: string[], sounds: string[], prepared: string[], place: Place, spoken: "clips" | "failed", hears: number;
 
 const open = () => {
   session = createSession({
     name: "Front counter", key: {} as ListeningKey, address: ADDRESS, book, now: () => clock,
-    voice: { unlock: async () => true, preload: async () => true, say: async (clips, text = "") => { said.push(text); sounds.push(clips[0]); return spoken; } },
+    voice: { unlock: async () => true, preload: async () => true, ready: async (clips) => { prepared.push(clips.join(" ")); }, say: async (clips, text = "") => { said.push(text); sounds.push(clips[0]); return spoken; } },
     hear: (_, on) => { hears++; events = on; return () => {}; },
     beat: async () => true, where: async () => place,
   });
@@ -23,7 +23,7 @@ const open = () => {
 };
 const listening = () => { events.onEars!({ feeds: ["one"], caughtUp: true }); return vi.waitFor(() => expect(session.getSnapshot().deafSince).toBeNull()); };
 beforeEach(async () => {
-  clock = 1_800_000_000_000; said = []; sounds = []; place = "here"; spoken = "clips"; hears = 0;
+  clock = 1_800_000_000_000; said = []; sounds = []; prepared = []; place = "here"; spoken = "clips"; hears = 0;
   book = await openBook(`session-${++n}`, ADDRESS);
   await open();
   await listening();
@@ -49,6 +49,13 @@ describe("a sale from start to finish", () => {
     expect(said).toHaveLength(1);
     session.clear(c.tag);
     expect(view().state).toBe("ready");
+  });
+
+  it("has the words ready before the money lands", async () => {
+    const sale = await sell();
+    expect(prepared).toEqual([`call 2-dollars ${sale.word}`]);
+    events.onSeen!(await coin(3n * DOLLAR, sale));
+    await vi.waitFor(() => expect(prepared[1]).toBe(`call 3-dollars ${sale.word}`));
   });
 
   it("stops being green by itself, so an old payment can't pass for a new one", async () => {
@@ -257,7 +264,7 @@ describe("when AnomaPay moves", () => {
       session = createSession({
         name: "x", key: {} as ListeningKey, address: ADDRESS, book, now: () => clock, beat: async () => true,
         where: async () => (++asked === 2 ? "here" : "moved"),
-        voice: { unlock: async () => true, preload: async () => true, say: async () => "clips" },
+        voice: { unlock: async () => true, preload: async () => true, ready: async () => {}, say: async () => "clips" },
         hear: (_, on) => { events = on; return () => {}; },
       });
       await session.start();
@@ -324,7 +331,7 @@ describe("what attacks on the counter found", () => {
     session.stop();
     session = createSession({
       name: "x", key: {} as ListeningKey, address: ADDRESS, book, now: () => clock, beat: async () => true,
-      voice: { unlock: async () => true, preload: async () => true, say: async () => "clips" },
+      voice: { unlock: async () => true, preload: async () => true, ready: async () => {}, say: async () => "clips" },
       hear: () => { running++; return () => { running--; }; },
     });
     await session.start();
@@ -339,7 +346,7 @@ describe("what attacks on the counter found", () => {
     session.stop();
     session = createSession({
       name: "x", key: {} as ListeningKey, address: ADDRESS, book, now: () => clock, beat: async () => true, shut: async () => true,
-      voice: { unlock: async () => true, preload: async () => true, say: async () => "clips" },
+      voice: { unlock: async () => true, preload: async () => true, ready: async () => {}, say: async () => "clips" },
       hear: (_, on) => { events = on; return () => {}; },
     });
     await session.start();
