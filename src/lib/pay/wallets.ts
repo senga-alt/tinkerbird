@@ -13,7 +13,8 @@ export const APPS: readonly { name: string; link: (page: string) => string }[] =
   {
     name: "Binance Wallet",
     link: (page) => {
-      const inside = `bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=${btoa("/pages/browser/index")}&startPageQuery=${btoa(`url=${page}&defaultChainId=${BNB_USDT.chainId}`)}`;
+      // Escaped, because Binance cuts what's inside at a bare `#` and the sale is lost. Its own helper doesn't do this.
+      const inside = `bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7&startPagePath=${btoa("/pages/browser/index")}&startPageQuery=${btoa(`url=${encodeURIComponent(page)}&defaultChainId=${BNB_USDT.chainId}`)}`;
       return `https://app.binance.com/en/download?_dp=${btoa(inside)}`;
     },
   },
