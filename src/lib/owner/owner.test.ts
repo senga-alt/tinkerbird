@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Address, Hex } from "viem";
 import real from "../../../tests/fixtures/real-payment.json";
 import { prepare, type ChainLog } from "../counter/coin";
@@ -175,7 +175,6 @@ describe("the owner's records", () => {
 
 describe("the till", () => {
   const seed = crypto.getRandomValues(new Uint8Array(32));
-  const settle = () => new Promise((r) => setTimeout(r, 30));
   it("starts a new shop from about now, and an opened one from the beginning", async () => {
     const from: bigint[] = [], tip = FIRST_PAGE * PAGE + 900_000n, now = 1_800_000_000_000;
     for (const [i, since] of [now, 0].entries()) {
@@ -187,9 +186,9 @@ describe("the till", () => {
   it("reads on past a payment nobody vouches for, but comes back to it", async () => {
     const ledger = await openLedger("t3"), tip = FIRST_PAGE * PAGE + 9000n, odd = { ...log(Number(tip) - 3500), topics: ["0x1"] } as ChainLog, read: bigint[] = [];
     const till = createTill({ seed, ledger, numbers: () => [1], since: 0, newest: async () => tip, confirm: async () => new Set(), look: async ({ take, from }) => { read.push(from); await take({ payments: [odd], used: [], time: () => 0 }, tip - 3000n); await take({ payments: [], used: [], time: () => 0 }, tip); return true; } });
-    await till.start(); till.look(); await settle(); till.stop();
-    expect(read).toEqual([FIRST_PAGE * PAGE, tip - 3500n]);
-    expect(await ledger.covered()).toBe(tip - 3501n);
+    await till.start(); till.look();
+    await vi.waitFor(async () => { expect(read).toEqual([FIRST_PAGE * PAGE, tip - 3500n]); expect(await ledger.covered()).toBe(tip - 3501n); });
+    till.stop();
   });
   it("shows today's money when an old page is missing, and says so", async () => {
     const ledger = await openLedger("t5"), tip = FIRST_PAGE * PAGE + 9000n;
@@ -198,15 +197,17 @@ describe("the till", () => {
     await till.start();
     expect(till.getState()).toMatchObject({ gap: true, lost: false, upTo: expect.any(Number) });
     expect(await ledger.covered()).toBeUndefined();
-    whole = true; till.look(); await settle(); till.stop();
-    expect(till.getState().gap).toBe(false);
+    whole = true; till.look();
+    await vi.waitFor(() => expect(till.getState().gap).toBe(false));
+    till.stop();
   });
   it("knows a payment found late was already cashed out", async () => {
     const ledger = await openLedger("t6"), tip = FIRST_PAGE * PAGE + 9000n; let turn = 0;
     const till = createTill({ seed, ledger, numbers: () => [1], since: 0, newest: async () => tip, look: async ({ take }) => { turn += 1; if (turn === 2) await ledger.add([take1], () => false, null); await take({ payments: [], used: turn === 1 ? ["0xffmark1ff"] : [], time: () => 0 }, null); return turn > 1; } });
     const take1 = take(1);
-    await till.start(); till.look(); await settle(); till.stop();
-    expect((await ledger.takings())[0].spent).toBe(true);
+    await till.start(); till.look();
+    await vi.waitFor(async () => expect((await ledger.takings())[0]?.spent).toBe(true));
+    till.stop();
   });
   it("ignores other shops' payments", async () => {
     const logs = (real as unknown as { logs?: ChainLog[] }).logs ?? (Object.values(real).find(Array.isArray) as ChainLog[]);
