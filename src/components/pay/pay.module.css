@@ -38,3 +38,11 @@
 .link { flex: 1; display: grid; place-items: center; }
 
 @container counter (max-height: 480px) { .words { min-height: 0; } .shell .buttons:empty { display: none; } }
+
+/* Wide: every wallet has to fit above the buttons, so the amount moves up for a long list. */
+@container counter (min-width: 640px) and (min-aspect-ratio: 1/1) and (min-height: 481px) {
+  .shell.shell.shell.shell[data-stage="list"] main { grid-template-rows: auto minmax(min-content, 41cqh) 0 max-content auto minmax(0, 1fr); }
+  .shell[data-stage="list"] h2 { max-width: none; font-size: clamp(1.75rem, min(4.1cqw, 7cqh), 4rem); }
+  .picks { margin-block: 4px; }
+  .picks :is(a, button) { min-height: clamp(44px, 7cqh, 64px); font-size: clamp(1.125rem, 1.6cqw, 1.5rem); }
+}

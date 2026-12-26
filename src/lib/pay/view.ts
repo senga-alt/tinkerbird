@@ -61,7 +61,7 @@ const WHY: Record<Exclude<Why, "usdt" | "bnb">, { headline: string; message: str
 
 export function viewOf(page: Page, now: number): View {
   const { offer, payment, wallets, fee } = page;
-  if (page.failed) return { ...none, key: "stopped", status: "Stopped", sign: "gap", headline: "This page didn’t load.", message: "Check your internet, then try again.", buttons: [{ label: "Try again", action: { do: "reload" }, main: true }] };
+  if (page.failed) return { ...none, key: "stopped", status: "Stopped", sign: "stop", headline: "This page didn’t load.", message: "Check your internet, then try again.", buttons: [{ label: "Try again", action: { do: "reload" }, main: true }] };
   if (offer === undefined) return { ...none, key: "opening", status: "Opening", message: "" };
   if (offer === null) return { ...none, key: "broken", status: "No sale", sign: "scan", headline: "Scan the code again.", message: "This link is missing its sale.", detail: "Some wallets drop it. If that keeps happening, use the scanner inside your wallet app." };
 
@@ -102,7 +102,7 @@ export function viewOf(page: Page, now: number): View {
     if (payment.why === "bnb") return { ...stuck, sign: "part", headline: "You need a little BNB.", message: "A cent’s worth is enough. BNB Chain charges it when you allow the payment.", buttons: [{ label: "Check again", action: { do: "pay" }, main: true }] };
     const { headline, message } = WHY[payment.why];
     const final = payment.why === "closing" || payment.why === "changed";
-    return { ...stuck, object: payment.why === "refused" ? "resting" : null, sign: payment.why === "refused" ? null : payment.why === "closing" ? "clock" : payment.why === "offline" || payment.why === "busy" ? "gap" : "stop", headline, message, buttons: final ? [] : [payment.why === "network" ? { label: "Switch network", action: { do: "pay" }, main: true } : again] };
+    return { ...stuck, object: payment.why === "refused" ? "resting" : null, sign: payment.why === "refused" ? null : payment.why === "closing" ? "clock" : payment.why === "offline" || payment.why === "busy" ? "rings-off" : "stop", headline, message, buttons: final ? [] : [payment.why === "network" ? { label: "Switch network", action: { do: "pay" }, main: true } : again] };
   }
 
   if (payment.at === "asking") {
@@ -121,10 +121,10 @@ export function viewOf(page: Page, now: number): View {
   const status = `Open ${minutes} min`;
   if (page.choosing) {
     const back: Button = { label: "Back", action: { do: "back" } };
-    if (wallets?.length) return { ...sale, key: "wallets", status, headline: "Which wallet?", message: "", picks: wallets.map(({ id, name }) => ({ id, name, action: { do: "use", wallet: id } })), buttons: [back] };
+    if (wallets?.length) return { ...sale, key: "wallets", object: "resting", status, headline: "Which wallet?", message: "", picks: wallets.map(({ id, name }) => ({ id, name, action: { do: "use", wallet: id } })), buttons: [back] };
     const copy: Button = { label: page.copied ? "Copied" : "Copy the link", action: { do: "copy" }, main: true };
     if (!page.phone) return { ...sale, key: "apps", status, sign: "scan", headline: "Pay with your phone.", message: "There’s no wallet in this browser. Scan the counter’s code with your phone.", buttons: [back, copy] };
-    return { ...sale, key: "apps", status, headline: "Open it in your wallet.", message: "", picks: page.apps.map(({ name, to }) => ({ id: name, name, action: { do: "go", to } })), buttons: [back, copy] };
+    return { ...sale, key: "apps", object: "resting", status, headline: "Open it in your wallet.", message: "", picks: page.apps.map(({ name, to }) => ({ id: name, name, action: { do: "go", to } })), buttons: [back, copy] };
   }
   return {
     ...sale, key: "open", status, object: "resting", message: "Check that the counter shows this too.",
