@@ -28,6 +28,8 @@ export type Payment = {
   /** When it became final on the chain, by this phone's clock. */
   landed: number;
   byHand?: true;
+  /** The word it carried, when this phone never opened that sale. */
+  word?: string;
 };
 
 export const TAG_BYTES = 16;
@@ -94,15 +96,17 @@ export type Outcome =
   /** It came after the sale was closed or timed out. */
   | { kind: "late"; sale: Sale; arrived: bigint }
   /** A real payment that isn't tied to a sale, for example from the AnomaPay app. Staff match it by hand. */
-  | { kind: "loose"; arrived: bigint };
+  | { kind: "loose"; arrived: bigint }
+  /** It carries the word of a sale this phone has no record of. Most likely another phone is this counter too. */
+  | { kind: "foreign"; word: string; arrived: bigint };
 
 /** Money too small to be for anything, and tied to no sale. It is written down but interrupts nobody, or a prankster could. */
-export const isDust = (outcome: Outcome) => outcome.kind === "loose" && outcome.arrived < 10n ** 16n;
+export const isDust = (outcome: Outcome) => (outcome.kind === "loose" || outcome.kind === "foreign") && outcome.arrived < 10n ** 16n;
 
 /** What one new payment means. `earlier` holds the payments already counted, without this one. */
 export function settle(payment: Payment, sale: Sale | null, earlier: readonly Payment[]): Outcome {
   const arrived = payment.amount;
-  if (!sale) return { kind: "loose", arrived };
+  if (!sale) return payment.word ? { kind: "foreign", word: payment.word, arrived } : { kind: "loose", arrived };
   if (sale.paidAt !== null) return { kind: "again", sale, arrived };
   // Judged by when it landed: money sent in time isn't late because the phone was asleep.
   if (sale.closed || payment.landed > sale.expiresAt) return { kind: "late", sale, arrived };

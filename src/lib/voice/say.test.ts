@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Outcome, Sale } from "../counter/sale";
 import { announcement, pauseBetween, phrase } from "./say";
-import { LINES, SALE_WORDS } from "./words";
+import { LINES, SALE_WORDS, SOUNDS } from "./words";
 
 /** "12.5" to USDT base units, without floating point. */
 function usdt(value: string): bigint {
@@ -68,6 +68,10 @@ describe("clips", () => {
   );
   const files = new Set(manifest.clips.map((clip) => clip.file));
 
+  it("has both sounds", () => {
+    for (const name of SOUNDS) expect(existsSync(`public/voice/${name}.m4a`), name).toBe(true);
+  });
+
   it("has a file for everything it can say", () => {
     const needed = new Set<string>(["less-than-one-cent", ...SALE_WORDS, ...Object.keys(LINES)]);
     for (let n = 0; n < 10_000; n += 1) {
@@ -102,14 +106,18 @@ describe("announcement", () => {
     [{ kind: "heard", arrived: usdt("2"), total: usdt("2"), extra: 0n, payments: 1 }, "Two dollars. Lemon."],
     [{ kind: "heard", arrived: usdt("1"), total: usdt("2"), extra: 0n, payments: 2 }, "One dollar. Now paid. Lemon."],
     [{ kind: "heard", arrived: usdt("3"), total: usdt("3"), extra: usdt("1"), payments: 1 }, "Three dollars. One dollar. Extra. Lemon."],
-    [{ kind: "short", arrived: usdt("0.5"), total: usdt("0.5"), missing: usdt("1.5") }, "Fifty cents. One dollar, fifty cents. Still to pay. Lemon."],
+    [{ kind: "short", arrived: usdt("0.5"), total: usdt("0.5"), missing: usdt("1.5") }, "Not paid. One dollar, fifty cents. Still to pay. Lemon."],
     [{ kind: "again", arrived: usdt("2") }, "Extra payment. Two dollars. Lemon."],
     [{ kind: "late", arrived: usdt("2") }, "Late payment. Two dollars. Lemon."],
     [{ kind: "loose", arrived: usdt("2") }, "Two dollars. No sale word."],
+    [{ kind: "foreign", word: "lemon", arrived: usdt("2") }, "Not for this phone."],
   ] as const)("says %o", (outcome, text) => {
     const phrase = said(outcome);
     expect(phrase.text).toBe(text);
     expect(phrase.clips.length).toBeGreaterThan(0);
+  });
+  it("never names an amount before saying that it isn't paid", () => {
+    for (const cents of [1n, 50n, 150n]) expect(said({ kind: "short", arrived: usdt("0.5"), total: usdt("0.5"), missing: cents * 10n ** 16n }).clips[0]).toBe("not-paid");
   });
   it("falls back to the phone's own speech as one whole sentence", () => {
     expect(said({ kind: "heard", arrived: usdt("25000"), total: usdt("25000"), extra: 0n, payments: 1 })).toEqual({ clips: [], text: "25,000.00 dollars. Lemon." });

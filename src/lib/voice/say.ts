@@ -1,5 +1,5 @@
 import type { Outcome } from "../counter/sale";
-import { LINES, SALE_WORDS, type Line } from "./words";
+import { isSound, LINES, SALE_WORDS, type Line } from "./words";
 
 const ONES = [
   "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
@@ -87,18 +87,19 @@ export function phrase(amount: bigint, decimals: number, word?: string): Phrase 
 
 /** Seconds of quiet between two clips, so a joined sentence breathes like a spoken one. */
 export function pauseBetween(before: string, after: string): number {
-  if (before === "call") return 0.12;
+  if (isSound(before)) return 0.12;
   if (WORDS.has(after) || after in LINES || before in LINES) return 0.28;
   if (/dollars?$/.test(before)) return 0.12;
   return 0.02;
 }
 
 /**
- * What the counter says for each kind of payment. It always says what arrived, and only a sale that is paid
- * in full gets the plain "Two dollars. Lemon." Everything else names what is different.
+ * What the counter says for each kind of payment. Only a sale that is paid in full gets the plain
+ * "Two dollars. Lemon." Everything else names what is different, and what isn't paid says so before any amount: half
+ * heard across a shop, "Fifty cents" sounds like money that is there.
  */
 export function announcement(outcome: Outcome, decimals: number): Phrase {
-  const word = outcome.kind === "loose" ? undefined : outcome.sale.word.toLowerCase();
+  const word = outcome.kind === "loose" || outcome.kind === "foreign" ? undefined : outcome.sale.word.toLowerCase();
   const money = (amount: bigint) => phrase(amount, decimals);
   const line = (name: Line): Phrase => ({ clips: [name], text: `${capital(LINES[name])}.` });
   const parts: Phrase[] = {
@@ -107,10 +108,12 @@ export function announcement(outcome: Outcome, decimals: number): Phrase {
       if (outcome.extra > 0n) return [money(outcome.arrived), money(outcome.extra), line("extra")];
       return outcome.payments > 1 ? [money(outcome.arrived), line("now-paid")] : [money(outcome.arrived)];
     },
-    short: () => (outcome.kind === "short" ? [money(outcome.arrived), money(outcome.missing), line("still-to-pay")] : []),
+    short: () => (outcome.kind === "short" ? [line("not-paid"), money(outcome.missing), line("still-to-pay")] : []),
     again: () => [line("extra-payment"), money(outcome.arrived)],
     late: () => [line("late-payment"), money(outcome.arrived)],
     loose: () => [money(outcome.arrived), line("no-sale-word")],
+    // No amount and no word: those are for the phone that opened the sale.
+    foreign: () => [line("other-phone")],
   }[outcome.kind]();
   if (word) parts.push({ clips: WORDS.has(word) ? [word] : [], text: `${capital(word)}.` });
   const recorded = parts.every((part) => part.clips.length > 0);

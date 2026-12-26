@@ -1,5 +1,5 @@
 import type { Hex } from "viem";
-import { isDust, matchSale, settle, type Outcome, type Payment, type Sale } from "./sale";
+import { isDust, matchSale, settle, wordIn, type Outcome, type Payment, type Sale } from "./sale";
 
 /**
  * What one counter remembers, in this phone's own storage.
@@ -130,18 +130,19 @@ export async function openBook(name: string, counterAddress: string) {
     async record(coin: { tag: Hex; tx: Hex; amount: bigint; seed: Uint8Array }, now: number, { live = true, age = 0 } = {}): Promise<Outcome | null> {
       // Hashing can't happen inside the transaction, so the sale is found first and read again inside it.
       const sale = await matchSale(coin.seed, await all<Sale>("sales"), counterAddress);
+      const word = sale ? null : await wordIn(coin.seed);
       return change(async (...stores) => {
         if (await answer(stores[0].get(coin.tag))) return null;
-        return enter({ tag: coin.tag, tx: coin.tx, amount: coin.amount, saleId: sale?.id ?? null, at: now, landed: now - age }, now, live, stores);
+        return enter({ tag: coin.tag, tx: coin.tx, amount: coin.amount, saleId: sale?.id ?? null, at: now, landed: now - age, ...(word && { word }) }, now, live, stores);
       });
     },
 
-    /** Staff tie a loose payment to a sale. It works once for each payment, and never for one older than the sale. */
+    /** Staff tie a loose payment to a sale. It works once for each payment, and never for one older than the sale or made for another. */
     matchByHand: (tag: Hex, saleId: string, now: number) =>
       change(async (...stores): Promise<Outcome | null> => {
         const payment = (await answer(stores[0].get(tag))) as Payment | undefined;
         const sale = (await answer(stores[1].get(saleId))) as Sale | undefined;
-        if (!payment || payment.saleId !== null || !sale || payment.landed < sale.openedAt) return null;
+        if (!payment || payment.saleId !== null || payment.word || !sale || payment.landed < sale.openedAt) return null;
         return enter({ ...payment, saleId, byHand: true }, now, true, stores);
       }),
 
