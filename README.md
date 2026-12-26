@@ -97,6 +97,8 @@ pnpm proof                                # reads the 26 test payments, sends no
 
 It talks to BNB Chain mainnet, because AnomaPay has no testnet. Paying spends real money.
 
-## Credits
+## Licence and credits
+
+The code is under the [MIT licence](LICENSE).
 
 3D objects from [Poly Haven](https://polyhaven.com) (CC0), lit and rendered for this project. Voice made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Type is Anek Latin (OFL). Payments by [AnomaPay](https://anoma.net).
