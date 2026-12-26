@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { keepAwake } from "@/lib/counter/awake";
 import { NAP_MS, type Session, type Snapshot } from "@/lib/counter/session";
 import { BAD_PAIRING, BAD_PASTE, ELSEWHERE, failed, STARTING, taken, UNPAIRED, UNPAIRED_APP, viewOf, type Action, type State, type View } from "@/lib/counter/view";
@@ -126,7 +126,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
   const [copied, setCopied] = useState(false);
   const starting = useRef(false), home = useRef<ReturnType<typeof watchOffer> | null>(null);
 
-  const router = useRouter();
+  const router = useRouter(), [opening, open] = useTransition();
   const real = !practice, tell = practice?.tell;
   useEffect(() => {
     if (!real) return;
@@ -134,8 +134,12 @@ export function CounterBoard({ before, live, session, look, level, choose = null
     return watch.stop;
   }, [real]);
 
-  const view = live ? viewOf(live.snapshot, { typing, asking, offer, showing, copied, drowsy: drowsy ? (isApple() ? "iphone" : "other") : null }, live.at) : before;
+  const shown = live ? viewOf(live.snapshot, { typing, asking, offer, showing, copied, drowsy: drowsy ? (isApple() ? "iphone" : "other") : null }, live.at) : before;
+  const view = opening ? { ...shown, buttons: shown.buttons.map((button) => ({ ...button, label: "Opening…", off: true })) } : shown;
   const { state, until } = view;
+  // The practice page is fetched while this one is being read, so a tap opens it at once.
+  const practises = view.buttons.some(({ action }) => action.do === "practice");
+  useEffect(() => { if (practises) router.prefetch("/try"); }, [practises, router]);
   const at = live?.at;
   useEffect(() => tell?.(state), [tell, state]);
 
@@ -149,7 +153,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
   const act = useCallback(async (action: Action) => {
     if (action.do === "retry" && (!session || session.getSnapshot().broken)) return location.reload();
     if (action.do === "reload") return location.reload();
-    if (action.do === "practice") return router.push("/try");
+    if (action.do === "practice") return open(() => router.push("/try"));
     if (action.do === "keep-counter" || action.do === "replace-counter") return choose?.(action.do === "replace-counter");
     if (action.do === "paste-link") {
       const text = await navigator.clipboard.readText().catch(() => null);
