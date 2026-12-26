@@ -13,6 +13,8 @@ What's different: each counter hears only its own USDT, and the chain doesn't sh
 - `/counter` is the spare phone. `/pay` is the customer's page.
 - `/try` is a practice sale on one device: the counter's own screens and rules with a pretend payment. No real money moves there.
 
+[The film](https://youtu.be/y_Hlk0n2C2k), 2 minutes 46 seconds, with subtitles: a real sale between two phones. The phone screens are recordings and the shop around them is drawn.
+
 ## Proof
 
 - [Every payment our test counters were ever sent](https://tinkerbird.vercel.app/payments.json): 26 payments, 0.42 USDT. In everything BNB Chain shows about them, 0 of 26 name the shop, and 4 of 26 show who paid and how much. An ordinary USDT payment shows all three, always. `pnpm proof` in the repository checks this against the chain in about 15 seconds.

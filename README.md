@@ -6,6 +6,8 @@
 
 [Try it](https://tinkerbird.vercel.app): one tap plays a real payment again, then you can try to fool the counter. Or [run a practice sale](https://tinkerbird.vercel.app/try) on one phone. You don't need a wallet for either.
 
+[Watch the film](https://youtu.be/y_Hlk0n2C2k) (2:46): a real sale between two phones, from typing the price to hearing it land.
+
 ## The problem
 
 Shops have handed over goods for fake USDT. In September 2026, [GNcrypto reported](https://www.gncrypto.news/news/counterfeit-usdt-tokens-defraud-venezuelan-merchants) that it was happening across Venezuela, because many tills and wallet apps show a balance "without checking the token's contract address". One merchant told them: "We thought we had been paid in dollars. By the time we realized something was wrong, the buyer had already left."
