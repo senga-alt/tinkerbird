@@ -81,8 +81,8 @@
 .headline { font-size: clamp(2rem, min(11.4cqw, 6.2cqh), 3.75rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
 .shell[data-state="ready"] .headline { font-size: clamp(2.75rem, min(16cqw, 8.4cqh), 5rem); }
 .tag { font-size: clamp(1.125rem, 5cqw, 1.5rem); font-weight: 600; line-height: 1.2; margin-bottom: 2px; }
-.message { margin-top: clamp(3px, 0.8cqh, 8px); font-size: clamp(1.125rem, min(5.4cqw, 2.9cqh), 1.625rem); font-weight: 600; line-height: 1.24; text-wrap: balance; }
-.detail { font-size: clamp(1rem, min(4.4cqw, 2.4cqh), 1.3rem); font-weight: 500; line-height: 1.3; margin-top: 2px; color: var(--quiet); text-wrap: balance; }
+.message { margin-top: clamp(5px, 1.35cqh, 14px); font-size: clamp(1.125rem, min(5.4cqw, 2.9cqh), 1.625rem); font-weight: 600; line-height: 1.24; text-wrap: balance; }
+.detail { font-size: clamp(1rem, min(4.4cqw, 2.4cqh), 1.3rem); font-weight: 500; line-height: 1.3; margin-top: clamp(3px, 0.7cqh, 7px); color: var(--quiet); text-wrap: balance; }
 
 /* Things to press stand on the surface under the same lamp, lit from the upper left. Pressing one sets it down. */
 .buttons { grid-row: 5; display: flex; gap: 12px; }
