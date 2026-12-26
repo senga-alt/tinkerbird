@@ -1,5 +1,5 @@
 import type { Hex } from "viem";
-import { BNB_USDT } from "../anoma/deployment";
+import { BNB_USDT, isHere, SERVER, type Whereabouts } from "../anoma/deployment";
 import { askNode, NEEDED, OPERATORS, type Operator } from "./confirm";
 
 /** A final block must have moved on within this long for an operator to count. BNB Chain makes about two a second. */
@@ -54,4 +54,28 @@ export function createPulse({ operators = OPERATORS, ask = askNode, clock = () =
 export async function isPaused({ operators = OPERATORS, ask = askNode, adapter = BNB_USDT.adapter }: Pick<Options, "operators" | "ask"> & { adapter?: string } = {}): Promise<boolean> {
   const answers = await Promise.allSettled(operators.map((operator) => ask(operator, "eth_call", [{ to: adapter, data: PAUSED }, "latest"])));
   return answers.filter((a) => a.status === "fulfilled" && typeof a.value === "string" && /^0x0*1$/.test(a.value)).length >= NEEDED;
+}
+
+/** "moved": AnomaPay now takes payments at contracts this counter doesn't listen to. "off": it takes none on BNB Chain. */
+export type Place = "here" | "moved" | "off";
+
+const read = async (): Promise<unknown> => {
+  const response = await fetch(`${SERVER}/configuration/all`, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`AnomaPay answered ${response.status}`);
+  return response.json();
+};
+
+/**
+ * Where AnomaPay says it is, from the settings its own app uses. Everybody is sent the same ones, so asking tells it
+ * nothing about this shop. Throws when the answer makes no sense: not knowing isn't a reason to say it moved.
+ */
+export async function findPlace(settings: () => Promise<unknown> = read): Promise<Place> {
+  type Chain = Partial<Whereabouts> & { chainId?: number; enabled?: boolean };
+  const chains = ((await settings()) as { configurations?: Chain[] } | null)?.configurations;
+  if (!Array.isArray(chains) || !chains.length) throw new Error("AnomaPay's settings can't be read");
+  const live = chains.find((chain) => chain?.chainId === BNB_USDT.chainId);
+  if (!live || live.enabled === false) return "off";
+  const { protocolAdapterAddress, forwarderAddress, transferLogicVerifyingKey } = live;
+  if (typeof protocolAdapterAddress !== "string" || typeof forwarderAddress !== "string" || typeof transferLogicVerifyingKey !== "string") throw new Error("AnomaPay's settings can't be read");
+  return isHere({ protocolAdapterAddress, forwarderAddress, transferLogicVerifyingKey }) ? "here" : "moved";
 }

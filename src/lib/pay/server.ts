@@ -2,10 +2,8 @@ import { bigIntReplacer } from "@anomaorg/anoma-app-sdk/primitives";
 import type { Parameters } from "@anomaorg/anoma-app-sdk";
 import type { Hex } from "viem";
 import { z } from "zod";
-import { BNB_USDT } from "../anoma/deployment";
+import { BNB_USDT, isHere, SERVER } from "../anoma/deployment";
 
-/** AnomaPay's own server. It makes the proof for a payment and sends it to BNB Chain. It needs no key and answers browsers. */
-const SERVER = "https://pay.v2.prod.heliax.app";
 const CHAIN = "bsc";
 
 /** What went wrong, in terms of what the customer can do about it. */
@@ -38,16 +36,13 @@ async function ask(path: string, body?: unknown): Promise<unknown> {
   throw new PayError(response.status === 429 || response.status >= 500 ? "busy" : "refused", `${path} ${response.status} ${text}`);
 }
 
-const same = (a: string, b: string) => a.replace(/^0x/, "").toLowerCase() === b.replace(/^0x/, "").toLowerCase();
-
 /** AnomaPay's settings for BNB Chain. If its contracts aren't the ones we checked by hand, nothing gets signed. */
 export async function settings(): Promise<Settings> {
   const all = z.object({ configurations: z.array(z.object({ chainId: z.number() }).loose()) }).parse(await ask("/configuration/all"));
   const found = Chain.safeParse(all.configurations.find((c) => c.chainId === BNB_USDT.chainId));
   if (!found.success || !found.data.enabled) throw new PayError("changed", "AnomaPay isn’t taking payments on BNB Chain.");
   const live = found.data;
-  if (!same(live.protocolAdapterAddress, BNB_USDT.adapter) || !same(live.forwarderAddress, BNB_USDT.forwarder) || !same(live.transferLogicVerifyingKey, BNB_USDT.transferLogic))
-    throw new PayError("changed", "AnomaPay has moved to contracts we haven’t checked.");
+  if (!isHere(live)) throw new PayError("changed", "AnomaPay has moved to contracts we haven’t checked.");
   return live;
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { askNode } from "./confirm";
-import { createPulse, isPaused } from "./pulse";
+import { BNB_USDT } from "../anoma/deployment";
+import { createPulse, findPlace, isPaused } from "./pulse";
 
 const operators = ["a", "b", "c"].map((name) => ({ name, url: name }));
 type Node = { chain?: string; block?: number; time?: number; down?: boolean };
@@ -48,5 +49,29 @@ describe("whether AnomaPay is switched off", () => {
     expect(await answers(word(1), word(1), word(0))).toBe(true);
     expect(await answers(word(1), word(0), word(0))).toBe(false);
     expect(await answers(word(1), undefined, "0x")).toBe(false);
+  });
+});
+
+describe("whether AnomaPay is still where we listen", () => {
+  const ours = { chainId: 56, enabled: true, protocolAdapterAddress: BNB_USDT.adapter.toLowerCase(), forwarderAddress: BNB_USDT.forwarder, transferLogicVerifyingKey: BNB_USDT.transferLogic.slice(2) };
+  const other = { ...ours, chainId: 8453, protocolAdapterAddress: `0x${"1".repeat(40)}` };
+  const place = (...configurations: unknown[]) => findPlace(async () => ({ configurations }));
+  it("knows its own contracts, however they are written", async () => {
+    expect(await place(other, ours)).toBe("here");
+  });
+  it.each(["protocolAdapterAddress", "forwarderAddress"])("notices a new %s", async (name) => {
+    expect(await place(other, { ...ours, [name]: `0x${"2".repeat(40)}` })).toBe("moved");
+  });
+  it("notices new transfer rules", async () => {
+    expect(await place({ ...ours, transferLogicVerifyingKey: "3".repeat(64) })).toBe("moved");
+  });
+  it("notices when BNB Chain is switched off or gone", async () => {
+    expect(await place({ ...ours, enabled: false })).toBe("off");
+    expect(await place(other)).toBe("off");
+  });
+  it("doesn't take nonsense for a move", async () => {
+    await expect(place()).rejects.toThrow();
+    await expect(findPlace(async () => null)).rejects.toThrow();
+    await expect(place({ ...ours, forwarderAddress: null })).rejects.toThrow();
   });
 });

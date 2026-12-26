@@ -25,4 +25,14 @@ export const BNB_USDT: Deployment = {
   tokenSymbol: "USDT",
 };
 
+/** AnomaPay's own server. It makes the proof for a payment and sends it to BNB Chain. It needs no key and answers browsers. */
+export const SERVER = "https://pay.v2.prod.heliax.app";
+
+/** The part of AnomaPay's public settings that says where it is. */
+export type Whereabouts = { protocolAdapterAddress: string; forwarderAddress: string; transferLogicVerifyingKey: string };
+const same = (a: string, b: string) => a.replace(/^0x/, "").toLowerCase() === b.replace(/^0x/, "").toLowerCase();
+/** Whether AnomaPay still uses the contracts and the rules we checked by hand. */
+export const isHere = (live: Whereabouts, on: Deployment = BNB_USDT) =>
+  same(live.protocolAdapterAddress, on.adapter) && same(live.forwarderAddress, on.forwarder) && same(live.transferLogicVerifyingKey, on.transferLogic);
+
 export const PERMIT2: Address = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
