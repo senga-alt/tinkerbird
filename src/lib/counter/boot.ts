@@ -3,7 +3,7 @@ import { VoicePlayer } from "../voice/player";
 import { openBook } from "./book";
 import { prepare } from "./coin";
 import { listen } from "./listener";
-import { createPulse, isPaused } from "./pulse";
+import { createPulse, findPlace, isPaused } from "./pulse";
 import { createSession } from "./session";
 
 const PAIRED = "tinkerbird.counter";
@@ -46,6 +46,6 @@ export async function boot({ name, key }: Pairing) {
   void navigator.storage?.persist?.().catch(() => false);
   const voice = new VoicePlayer();
   voice.warm();
-  const session = createSession({ name, key, address, book, voice, hear: listen, beat: createPulse(), shut: isPaused, online: () => navigator.onLine });
+  const session = createSession({ name, key, address, book, voice, hear: listen, beat: createPulse(), shut: isPaused, where: findPlace, online: () => navigator.onLine });
   return { session, level: () => voice.level(), close: () => { session.stop(); book.close(); } };
 }

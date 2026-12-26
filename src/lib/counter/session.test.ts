@@ -4,30 +4,31 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { openBook, type Book } from "./book";
 import type { Coin, ListeningKey } from "./coin";
 import type { ListenerEvents } from "./listener";
+import type { Place } from "./pulse";
 import { saleSeed, type Sale } from "./sale";
 import { createSession, SALE_MS, type Session } from "./session";
 import { FRESH_MS, viewOf, type Local } from "./view";
 
 const DOLLAR = 10n ** 18n, ADDRESS = "counter-address";
-let n = 0, clock = 0, book: Book, session: Session, events: ListenerEvents, said: string[], spoken: "clips" | "failed", hears: number;
+let n = 0, clock = 0, book: Book, session: Session, events: ListenerEvents, said: string[], sounds: string[], place: Place, spoken: "clips" | "failed", hears: number;
 
 const open = () => {
   session = createSession({
     name: "Front counter", key: {} as ListeningKey, address: ADDRESS, book, now: () => clock,
-    voice: { unlock: async () => true, preload: async () => true, say: async (_, text = "") => { said.push(text); return spoken; } },
+    voice: { unlock: async () => true, preload: async () => true, say: async (clips, text = "") => { said.push(text); sounds.push(clips[0]); return spoken; } },
     hear: (_, on) => { hears++; events = on; return () => {}; },
-    beat: async () => true,
+    beat: async () => true, where: async () => place,
   });
   return session.start();
 };
 const listening = () => { events.onEars!({ feeds: ["one"], caughtUp: true }); return vi.waitFor(() => expect(session.getSnapshot().deafSince).toBeNull()); };
 beforeEach(async () => {
-  clock = 1_800_000_000_000; said = []; spoken = "clips"; hears = 0;
+  clock = 1_800_000_000_000; said = []; sounds = []; place = "here"; spoken = "clips"; hears = 0;
   book = await openBook(`session-${++n}`, ADDRESS);
   await open();
   await listening();
   await session.turnSoundOn();
-  said = [];
+  said = []; sounds = [];
 });
 
 const view = (local: Partial<Local> = {}) => viewOf(session.getSnapshot(), { typing: null, asking: false, ...local }, clock);
@@ -60,7 +61,7 @@ describe("a sale from start to finish", () => {
 
   it("asks for the rest when part is paid", async () => {
     const sale = await sell(5n * DOLLAR), c = await land(2n * DOLLAR, sale);
-    expect(view()).toMatchObject({ state: "short", ground: "stop", headline: "3.00 still to pay." });
+    expect(view()).toMatchObject({ state: "short", ground: "stop", status: "Not paid", headline: "Not paid yet.", amount: "3.00", detail: "2.00 of 5.00 USDT has landed." });
     session.clear(c.tag);
     expect(view()).toMatchObject({ state: "waiting", amount: "3.00", message: "3.00 still to pay.", detail: "2.00 of 5.00 USDT has landed." });
     await land(3n * DOLLAR, sale);
@@ -176,6 +177,97 @@ describe("a phone's day", () => {
     expect(view()).toMatchObject({ state: "heard", saleId: first.id });
     session.clear(session.getSnapshot().notices[0].tag);
     expect(view()).toMatchObject({ state: "waiting", saleId: second.id });
+  });
+});
+
+describe("the same counter on two phones", () => {
+  /** A sale opened on the other phone: same key, same address, unknown here. */
+  const elsewhere = (): Sale => ({ id: "x", nonce: crypto.getRandomValues(new Uint8Array(16)), word: "duck", due: 2n * DOLLAR, openedAt: clock, expiresAt: clock + SALE_MS, closed: false, paidAt: null });
+
+  it("says a payment belongs to a sale another phone opened, and never turns green for it", async () => {
+    const mine = await sell(), c = await land(2n * DOLLAR, elsewhere());
+    expect(view()).toMatchObject({ state: "foreign", ground: "stop", word: "Duck", rows: [], headline: "Not this phone’s sale." });
+    expect(said).toEqual(["Not for this phone."]);
+    // The other phone already counted this money, so it must not pay for a sale here as well.
+    await session.matchByHand(c.tag, mine.id);
+    expect(session.getSnapshot().sales.find((s) => s.id === mine.id)?.paidAt).toBeNull();
+    session.clear(c.tag);
+    expect(view()).toMatchObject({ state: "waiting", saleId: mine.id });
+  });
+
+  it("still knows it after a reload, and names it in the list", async () => {
+    await land(2n * DOLLAR, elsewhere());
+    session.stop(); await open(); await listening();
+    expect(view().state).toBe("foreign");
+    session.clear(session.getSnapshot().notices[0].tag);
+    session.screenOnly();
+    expect(view().rows[0]).toMatchObject({ label: "Duck", word: null });
+    expect(view().rows[0].note).toContain("another phone’s sale");
+  });
+
+  it("isn't set off by a prankster's dust", async () => {
+    await land(1n, elsewhere());
+    expect(view().state).toBe("ready");
+  });
+});
+
+describe("what is safe to hand over for", () => {
+  it("plays the paid sound only for a sale that is paid in full", async () => {
+    const sale = await sell(5n * DOLLAR);
+    await land(2n * DOLLAR, sale);
+    await land(3n * DOLLAR, sale);
+    await land(5n * DOLLAR, sale);
+    await land(5n * DOLLAR);
+    expect(sounds).toEqual(["wait", "call", "wait", "wait"]);
+  });
+
+  it("warns that the screen may turn off, but not over a sale", async () => {
+    expect(view({ drowsy: "iphone" })).toMatchObject({ state: "drowsy", ground: "stop" });
+    await sell();
+    expect(view({ drowsy: "iphone" }).state).toBe("waiting");
+  });
+});
+
+describe("when AnomaPay moves", () => {
+  /** Runs the pulses by hand, so an hour takes no time. */
+  const pulses = async (n: number) => { for (let i = 0; i < n; i++) await vi.advanceTimersByTimeAsync(4000); };
+  const restart = async () => { session.stop(); await open(); events.onEars!({ feeds: ["one"], caughtUp: true }); };
+
+  it("says so after two answers, and listens again when it is back", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      place = "moved";
+      await restart();
+      await pulses(2);
+      expect(view()).toMatchObject({ state: "deaf", ground: "deaf", headline: "AnomaPay has moved." });
+      place = "off";
+      await pulses(20);
+      expect(view()).toMatchObject({ state: "deaf", headline: "AnomaPay is switched off." });
+      place = "here";
+      await pulses(20);
+      expect(view().state).not.toBe("deaf");
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("ignores one odd answer, and notices a move within about an hour", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      let asked = 0;
+      session.stop();
+      session = createSession({
+        name: "x", key: {} as ListeningKey, address: ADDRESS, book, now: () => clock, beat: async () => true,
+        where: async () => (++asked === 2 ? "here" : "moved"),
+        voice: { unlock: async () => true, preload: async () => true, say: async () => "clips" },
+        hear: (_, on) => { events = on; return () => {}; },
+      });
+      await session.start();
+      events.onEars!({ feeds: ["one"], caughtUp: true });
+      await pulses(10);
+      expect(session.getSnapshot()).toMatchObject({ place: "here", deafSince: null });
+      expect(asked).toBe(2);
+      await pulses(905);
+      expect(session.getSnapshot().place).toBe("moved");
+    } finally { vi.useRealTimers(); }
   });
 });
 

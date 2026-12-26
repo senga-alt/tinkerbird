@@ -77,8 +77,10 @@ export function CounterScreen({ view, counter, code, onAction, onKey, onSound, l
     onAction(action);
   };
 
-  const spoken = [state === "heard" ? `Heard. ${amount} USDT. ${word}.` : [amount && `${amount} USDT.`, word && `${word}.`].filter(Boolean).join(" "), view.headline, view.message, view.detail].filter(Boolean).join(" ");
-  const urgent = ["heard", "short", "extra", "late", "loose", "deaf"].includes(state);
+  // What isn't paid is said before any amount, by the voice and to a screen reader alike.
+  const refused = state === "short" || state === "foreign";
+  const spoken = [refused && view.headline, state === "heard" ? `Heard. ${amount} USDT. ${word}.` : [amount && `${amount} USDT.`, word && `${word}.`].filter(Boolean).join(" "), !refused && view.headline, view.message, view.detail].filter(Boolean).join(" ");
+  const urgent = ["heard", "short", "extra", "late", "loose", "foreign", "deaf"].includes(state);
 
   return (
     <div className={css.shell} data-hold={ground !== "asleep" || undefined} data-ground={ground} data-state={state} data-stage={view.stage} data-deaf={view.deaf || undefined}>

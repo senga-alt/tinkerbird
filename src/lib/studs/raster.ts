@@ -1,7 +1,7 @@
 import type { Box, StudField } from "./field";
 
 /** Large raised signs, so a screen with no picture can still be told apart from across a shop. */
-export type Sign = "speaker" | "speaker-off" | "rings-off" | "question" | "clock" | "twice" | "part" | "gap" | "scan" | "tabs" | "stop" | "stall" | "share";
+export type Sign = "speaker" | "speaker-off" | "rings-off" | "question" | "clock" | "twice" | "part" | "gap" | "scan" | "tabs" | "stop" | "stall" | "share" | "moon" | "phones";
 
 export type Figure = { text: string; box: Box; family: string; weight: string };
 
@@ -55,6 +55,13 @@ const SIGNS: Record<Sign, (c: Pen, part: number) => void> = {
   share: (c) => {
     c.lineWidth = 9; line(c, [36, 40], [22, 40], [22, 90], [78, 90], [78, 40], [64, 40]);
     line(c, [50, 64], [50, 12]); line(c, [33, 28], [50, 11], [67, 28]);
+  },
+  moon: (c) => { c.beginPath(); c.arc(47, 53, 40, 0, 7); c.fill(); c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); c.arc(66, 36, 33, 0, 7); c.fill(); c.restore(); },
+  // Two phones, the nearer one whole.
+  phones: (c) => {
+    c.lineWidth = 8; c.globalAlpha = 0.45; c.beginPath(); c.roundRect(12, 8, 40, 68, 9); c.stroke(); c.globalAlpha = 1;
+    c.save(); c.globalCompositeOperation = "destination-out"; c.beginPath(); c.roundRect(34, 16, 62, 90, 16); c.fill(); c.restore();
+    c.beginPath(); c.roundRect(46, 26, 42, 68, 9); c.stroke(); line(c, [62, 80], [72, 80]);
   },
   stop: (c) => { c.lineWidth = 14; line(c, [50, 14], [50, 62]); c.beginPath(); c.arc(50, 86, 8.5, 0, 7); c.fill(); },
 };

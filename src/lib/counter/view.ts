@@ -13,14 +13,14 @@ const TRY_MS = 4000;
 
 export type State =
   | "connecting" | "ready" | "entry" | "waiting" | "checking" | "stuck" | "cancelling" | "timed-out"
-  | "heard" | "earlier" | "matched" | "short" | "extra" | "late" | "loose"
-  | "deaf" | "missed" | "sound-off" | "broken" | "unpaired" | "taken" | "elsewhere" | "home";
+  | "heard" | "earlier" | "matched" | "short" | "extra" | "late" | "loose" | "foreign"
+  | "deaf" | "missed" | "sound-off" | "drowsy" | "broken" | "unpaired" | "taken" | "elsewhere" | "home";
 
 /** Asleep: not running yet. Checking: something is arriving, not paid. Paid: final. Stop: read before you hand over. Deaf: can't hear. */
 export type Ground = "asleep" | "listening" | "checking" | "paid" | "stop" | "deaf";
 
 export type Action =
-  | { do: "new-sale" | "back" | "start-sale" | "sound-on" | "screen-only" | "clear-missed" | "retry" | "keep-counter" | "replace-counter" | "ask-cancel" | "keep" | "home" | "home-done" | "copy-link" | "paste-link" }
+  | { do: "new-sale" | "back" | "start-sale" | "sound-on" | "screen-only" | "clear-missed" | "retry" | "keep-counter" | "replace-counter" | "ask-cancel" | "keep" | "home" | "home-done" | "copy-link" | "paste-link" | "stay-on" | "reload" }
   | { do: "cancel" | "show"; sale: string }
   | { do: "clear" | "accept-late"; tag: Hex }
   | { do: "match"; tag: Hex; sale: string };
@@ -64,6 +64,8 @@ export type Local = {
   typing: string | null; asking: boolean;
   /** Whether this page can go on the home screen, and whether staff are being shown how. */
   offer?: Offer; showing?: boolean; copied?: boolean;
+  /** Set while the phone won't promise to keep its screen on and nobody has seen to it. An iPhone's settings have other names. */
+  drowsy?: "iphone" | "other" | null;
 };
 
 const clock = (at: number) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -103,9 +105,10 @@ export function viewOf(s: Snapshot, local: Local, now: number): View {
       if (age >= 0 && age < FRESH_MS) return { ...paid, state: "heard", ground: "paid", status: says(`Heard ${clock(at)}`), message: "Paid and final.", detail: extra, until: at + FRESH_MS };
       return { ...paid, state: "earlier", ground: "listening", status: says(`Heard ${clock(at)}`), message: `Paid ${ago(Math.max(0, age))}.`, detail: extra ?? "Not a new payment.", until: age < 0 ? null : at + (Math.floor(age / 60_000) + 1) * 60_000 };
     }
+    // One number everywhere: the voice, this screen and the next one all say what to ask for.
     if (outcome.kind === "short") return {
-      ...landed, state: "short", ground: "stop", sign: "part", part: Number((outcome.total * 1000n) / outcome.sale.due) / 1000, status: says("Part paid"), word: title(outcome.sale.word), saleId: outcome.sale.id, headline: `${owed(outcome.missing)} still to pay.`,
-      message: "Don’t hand it over yet.", detail: `${money(outcome.total)} of ${money(outcome.sale.due)} USDT has landed.`,
+      ...landed, amount: money(outcome.missing), state: "short", ground: "stop", sign: "part", part: Number((outcome.total * 1000n) / outcome.sale.due) / 1000, status: says("Not paid"), word: title(outcome.sale.word), saleId: outcome.sale.id, headline: "Not paid yet.",
+      message: "That’s what is still to pay. Don’t hand it over.", detail: `${money(outcome.total)} of ${money(outcome.sale.due)} USDT has landed.`,
       buttons: [{ label: "Show the code again", action: { do: "clear", tag }, main: true }],
     };
     if (outcome.kind === "again") return {
@@ -116,6 +119,10 @@ export function viewOf(s: Snapshot, local: Local, now: number): View {
       ...landed, state: "late", ground: "stop", sign: "clock", status: says("Late"), word: title(outcome.sale.word), saleId: outcome.sale.id, headline: "This sale was closed.",
       message: "The money is real. It came after the sale ended.", detail: `It landed at ${clock(finalAt)}.`,
       buttons: [{ label: "Accept it", action: { do: "accept-late", tag } }, { label: "Leave it", action: { do: "clear", tag }, main: true }],
+    };
+    if (outcome.kind === "foreign") return {
+      ...landed, state: "foreign", ground: "stop", sign: "phones", status: says("Not mine"), word: title(outcome.word), headline: "Not this phone’s sale.",
+      message: `${title(outcome.word)} wasn’t opened here. Don’t hand it over from this phone.`, detail: "Another phone may be this counter too. If that’s wrong, the owner can cut it off.", buttons: [done],
     };
     // Only sales it could have been for: a payment can't be for a sale that started after it landed.
     const fits = newest(s.sales.filter((sale) => isOpen(sale, now) && sale.openedAt <= finalAt));
@@ -134,7 +141,8 @@ export function viewOf(s: Snapshot, local: Local, now: number): View {
     const trying = s.triedAt !== null && now - s.triedAt >= 0 && now - s.triedAt < TRY_MS;
     const again: Button = { label: trying ? "Trying…" : "Try again", action: { do: "retry" }, main: true, off: trying };
     const until = trying ? s.triedAt! + TRY_MS : null;
-    if (s.paused) return { ...base, state: "deaf", ground: "deaf", sign: "stop", status: `Since ${clock(s.deafSince)}`, headline: "AnomaPay is switched off.", message: "No payment can arrive until it’s back. Take another kind of payment.", buttons: [again], until };
+    if (s.place === "moved") return { ...base, state: "deaf", ground: "deaf", sign: "stop", status: `Since ${clock(s.deafSince)}`, headline: "AnomaPay has moved.", message: "I can’t hear payments at its new address yet. Take another kind of payment until I’m updated.", buttons: [{ label: "Look for an update", action: { do: "reload" }, main: true }] };
+    if (s.paused || s.place === "off") return { ...base, state: "deaf", ground: "deaf", sign: "stop", status: `Since ${clock(s.deafSince)}`, headline: "AnomaPay is switched off.", message: "No payment can arrive until it’s back. Take another kind of payment.", buttons: [again], until };
     return { ...base, state: "deaf", ground: "deaf", sign: "rings-off", status: `Since ${clock(s.deafSince)}`, headline: "I can’t hear right now.", message: `${s.offline ? "This phone has no internet." : "Silence means nothing until I’m back."} Check the owner’s phone before you hand anything over.`, buttons: [again], until };
   }
   if (s.missed) return { ...base, state: "missed", ground: "stop", sign: "gap", status: "Was offline", headline: "I may have missed some.", message: `I couldn’t check from ${clock(s.missed.from)} to ${clock(s.missed.to)}.`, detail: "Ask the owner’s phone about payments in that time.", buttons: [{ label: "I’ve checked", action: { do: "clear-missed" }, main: true }] };
@@ -176,10 +184,16 @@ export function viewOf(s: Snapshot, local: Local, now: number): View {
     buttons: [{ label: "Screen only", action: { do: "screen-only" } }, { label: "Turn sound on", action: { do: "sound-on" }, main: true }],
   };
 
+  if (local.drowsy) return {
+    ...base, state: "drowsy", ground: "stop", sign: "moon", status: "Listening", headline: "My screen may turn off.", message: "If it does, I stop listening. This phone won’t let me keep it on.",
+    detail: local.drowsy === "iphone" ? "Plug it in and turn Low Power Mode off. In Settings, Display & Brightness, set Auto-Lock to Never." : "Plug it in and turn battery saver off. In its settings, set the screen timeout as long as it goes.",
+    buttons: [{ label: "I’ve done that", action: { do: "stay-on" }, main: true }],
+  };
+
   const open: Row[] = newest(s.sales.filter((x) => isOpen(x, now))).map((x) => ({ id: x.id, label: title(x.word), amount: money(x.due), note: s.checking.some((c) => c.saleId === x.id) ? "Arriving, not paid" : "Not paid yet", word: x.word, action: { do: "show", sale: x.id } }));
   const past: Row[] = [...s.payments].sort((a, b) => b.at - a.at).map((p) => {
     const of = s.sales.find((x) => x.id === p.saleId);
-    return { id: p.tag, label: of ? title(of.word) : "No word", amount: money(p.amount), note: p.byHand ? `Heard ${clock(p.at)}, matched by hand` : `Heard ${clock(p.at)}`, word: of?.paidAt ? of.word : null };
+    return { id: p.tag, label: of ? title(of.word) : p.word ? title(p.word) : "No word", amount: money(p.amount), note: p.byHand ? `Heard ${clock(p.at)}, matched by hand` : p.word ? `Heard ${clock(p.at)}, another phone’s sale` : `Heard ${clock(p.at)}`, word: of?.paidAt ? of.word : null };
   });
   return { ...base, state: "ready", ground: "listening", status: "Listening", headline: "Ready.", message: open.length > 0 ? `${open.length === 1 ? "1 sale" : `${open.length} sales`} not paid yet.` : past.length > 0 ? "" : "Payments I hear will show here.", stage: "list", rows: [...open, ...past.slice(0, PAST)],
     // Only while setting up. Once it has work to do, the counter doesn't ask for anything.

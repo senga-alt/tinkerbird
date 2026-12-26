@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Session, Snapshot } from "@/lib/counter/session";
+import { keepAwake } from "@/lib/counter/awake";
+import { NAP_MS, type Session, type Snapshot } from "@/lib/counter/session";
 import { BAD_PAIRING, BAD_PASTE, ELSEWHERE, failed, STARTING, taken, UNPAIRED, UNPAIRED_APP, viewOf, type Action, type View } from "@/lib/counter/view";
-import { isApp, isApple, keepOffline, watchOffer, type Offer } from "@/lib/home-screen";
+import { cantStayOn, isApp, isApple, keepOffline, watchOffer, type Offer } from "@/lib/home-screen";
 import { press, typed } from "@/lib/money";
 import { CounterScreen } from "./counter-screen";
 
@@ -23,6 +24,10 @@ function useCounter() {
   /** Answers "keep this counter or replace it?" while that is on screen. */
   const [link, setLink] = useState<string | null>(null);
   const [choose, setChoose] = useState<((replace: boolean) => void) | null>(null);
+
+  /** Whether the phone keeps its screen on, and whether staff have seen to it themselves. */
+  const [awake, setAwake] = useState(true);
+  const [seenTo, setSeenTo] = useState(false);
 
   useEffect(() => {
     let over = false;
@@ -79,14 +84,14 @@ function useCounter() {
 
   useEffect(() => {
     if (!session) return;
-    let lock: WakeLockSentinel | undefined;
-    const stayAwake = () => void navigator.wakeLock?.request("screen").then((got) => (lock = got), () => {});
+    let hiddenAt = Infinity;
+    const letGo = keepAwake((kept) => { setAwake(kept); if (kept) setSeenTo(false); }, { lock: cantStayOn() ? undefined : navigator.wakeLock });
     const seen = () => {
-      if (document.visibilityState === "hidden") return session.sleep();
+      if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return session.sleep(); }
       session.wake();
-      stayAwake();
+      // It did turn off, or was put away. Whatever staff changed didn't help, so they are told again.
+      if (Date.now() - hiddenAt > NAP_MS) setSeenTo(false);
     };
-    stayAwake();
     document.addEventListener("visibilitychange", seen);
     addEventListener("offline", session.offline);
     addEventListener("online", session.online);
@@ -94,12 +99,13 @@ function useCounter() {
       document.removeEventListener("visibilitychange", seen);
       removeEventListener("offline", session.offline);
       removeEventListener("online", session.online);
-      void lock?.release().catch(() => {});
+      letGo();
     };
   }, [session]);
 
   const look = useCallback(() => setLive((was) => was && { ...was, at: Date.now() }), []);
-  return { before, live, session, look, level, choose, link, setBefore };
+  const stayOn = useCallback(() => setSeenTo(true), []);
+  return { before, live, session, look, level, choose, link, setBefore, drowsy: !awake && !seenTo, stayOn };
 }
 
 export function CounterApp() {
@@ -108,7 +114,7 @@ export function CounterApp() {
 
 /** One running session on screen: what staff type and press goes in, what it knows comes out. */
 type Board = Pick<ReturnType<typeof useCounter>, "before" | "live" | "session" | "look" | "level"> & Partial<ReturnType<typeof useCounter>>;
-export function CounterBoard({ before, live, session, look, level, choose = null, link = null, setBefore }: Board) {
+export function CounterBoard({ before, live, session, look, level, choose = null, link = null, setBefore, drowsy = false, stayOn }: Board) {
   const [typing, setTyping] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [offer, setOffer] = useState<Offer>(null);
@@ -121,7 +127,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
     return watch.stop;
   }, []);
 
-  const view = live ? viewOf(live.snapshot, { typing, asking, offer, showing, copied }, live.at) : before;
+  const view = live ? viewOf(live.snapshot, { typing, asking, offer, showing, copied, drowsy: drowsy ? (isApple() ? "iphone" : "other") : null }, live.at) : before;
   const { state, until } = view;
   const at = live?.at;
 
@@ -134,6 +140,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
 
   const act = useCallback(async (action: Action) => {
     if (action.do === "retry" && (!session || session.getSnapshot().broken)) return location.reload();
+    if (action.do === "reload") return location.reload();
     if (action.do === "keep-counter" || action.do === "replace-counter") return choose?.(action.do === "replace-counter");
     if (action.do === "paste-link") {
       const text = await navigator.clipboard.readText().catch(() => null);
@@ -173,8 +180,9 @@ export function CounterBoard({ before, live, session, look, level, choose = null
       case "sound-on": return void (await session.turnSoundOn());
       case "screen-only": return session.screenOnly();
       case "retry": return session.retry();
+      case "stay-on": return stayOn?.();
     }
-  }, [session, typing, choose, offer, link, setBefore]);
+  }, [session, typing, choose, offer, link, setBefore, stayOn]);
 
   // Back on a phone goes back to the list, instead of closing the counter.
   const away = typing !== null || Boolean(live?.snapshot.saleId);

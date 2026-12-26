@@ -8,6 +8,7 @@ import { SALE_WORDS } from "../voice/words";
 import type { Book, Notice } from "./book";
 import type { ListeningKey } from "./coin";
 import { BLOCK_MS, type Ears, type listen } from "./listener";
+import type { Place } from "./pulse";
 import { isDust, matchSale, type Payment, type Sale } from "./sale";
 
 /** How long a sale waits for its money. */
@@ -17,8 +18,10 @@ const REST = 12;
 const PULSE_MS = 4000;
 /** How often to ask whether AnomaPay itself is switched off, in pulses. About once a minute. */
 const PAUSE_EVERY = 15;
+/** How often to ask where AnomaPay is, in pulses. About once an hour, or once a minute while the answer isn't "here". */
+const PLACE_EVERY = 900;
 /** A phone that slept longer than this has to catch up before it may say it is listening. */
-const NAP_MS = 5000;
+export const NAP_MS = 5000;
 const FULL = "This phone couldn’t save its records. Free some space, then try again.";
 
 export type Checking = { tag: Hex; saleId: string | null; amount: bigint; stuck: boolean };
@@ -30,6 +33,8 @@ export type Snapshot = {
   pulse: boolean;
   /** AnomaPay has switched its contract off, so no payment can arrive. */
   paused: boolean;
+  /** Where AnomaPay itself says it is. If it moved, payments go where this counter doesn't listen. */
+  place: Place;
   /** The phone itself says it has no internet. */
   offline: boolean;
   /** When staff last asked it to try again. */
@@ -60,7 +65,7 @@ type Voice = {
 export type Session = ReturnType<typeof createSession>;
 
 /** One counter at work: it listens, writes down, speaks, and keeps what the screen needs to know. */
-export function createSession({ name, key, address, book, voice, hear, beat, shut = async () => false, online = () => true, now = Date.now }: {
+export function createSession({ name, key, address, book, voice, hear, beat, shut = async () => false, where = async () => "here", online = () => true, now = Date.now }: {
   name: string;
   key: ListeningKey;
   /** The counter's pay address, as text. It is part of every sale's secret tag. */
@@ -70,17 +75,18 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
   hear: typeof listen;
   beat: () => Promise<boolean>;
   shut?: () => Promise<boolean>;
+  where?: () => Promise<Place>;
   online?: () => boolean;
   now?: () => number;
 }) {
   let state: Snapshot = {
-    counter: name, ears: { feeds: [], caughtUp: false }, pulse: false, paused: false, offline: !online(), triedAt: null, deafSince: now(), heardOnce: false, missed: null,
+    counter: name, ears: { feeds: [], caughtUp: false }, pulse: false, paused: false, place: "here", offline: !online(), triedAt: null, deafSince: now(), heardOnce: false, missed: null,
     sound: "off", sales: [], payments: [], saleId: null, checking: [], notices: [], broken: null,
   };
   const watchers = new Set<() => void>();
   const set = (change: Partial<Snapshot>) => {
     state = { ...state, ...change };
-    const hears = state.ears.feeds.length > 0 && state.ears.caughtUp && state.pulse && !state.paused;
+    const hears = state.ears.feeds.length > 0 && state.ears.caughtUp && state.pulse && !state.paused && state.place === "here";
     if (hears && (state.deafSince !== null || !state.heardOnce)) state = { ...state, deafSince: null, heardOnce: true };
     if (!hears && state.deafSince === null) state = { ...state, deafSince: now() };
     watchers.forEach((tell) => tell());
@@ -91,6 +97,7 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
   let started = false;
   /** Goes up with every start and stop, so a start that was overtaken while it waited gives up. */
   let turn = 0;
+  let doubt: Place | null = null;
 
   const reload = async () => {
     const [sales, payments, notices] = await Promise.all([book.sales(), book.payments(), book.notices()]);
@@ -143,8 +150,8 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
         // Old money is shown, not called out, unless its sale is still open and someone is waiting for it.
         if (!live && outcome.kind !== "heard" && outcome.kind !== "short") return;
         const { clips, text } = announcement(outcome, BNB_USDT.tokenDecimals);
-        // The chime sounds as the object touches down. Its first ring comes 50 ms into the recording.
-        void speak(["call", ...clips], text, outcome.kind === "heard" ? performance.now() + FALL_MS - 50 : 0);
+        // The chime means paid and nothing else. It sounds as the object touches down: its first ring comes 50 ms into the recording.
+        void speak([outcome.kind === "heard" ? "call" : "wait", ...clips], text, outcome.kind === "heard" ? performance.now() + FALL_MS - 50 : 0);
       },
       onEars: (ears) => set({ ears }),
       onMissed: (from, to) => {
@@ -153,9 +160,20 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
       },
       onCovered: (block) => void book.setMark(block).catch(() => {}),
     }, { since, known });
-    let beats = 0;
+    let beats = 0, placeIn = 0;
+    const locate = async () => {
+      const found = await where().catch(() => null);
+      if (mine !== turn) return;
+      placeIn = found === "here" ? PLACE_EVERY : PAUSE_EVERY;
+      if (!found || found === state.place) return void (doubt = null);
+      // One odd answer isn't enough to send customers away. It is asked again at the next pulse.
+      if (found !== "here" && doubt !== found) { doubt = found; placeIn = 0; return; }
+      doubt = null;
+      set({ place: found });
+    };
     const check = async () => {
       if (beats++ % PAUSE_EVERY === 0) void shut().then((paused) => mine === turn && paused !== state.paused && set({ paused }), () => {});
+      if (placeIn-- <= 0) { placeIn = PAUSE_EVERY; void locate(); }
       const pulse = await beat().catch(() => false);
       if (mine === turn && pulse !== state.pulse) set({ pulse });
     };
