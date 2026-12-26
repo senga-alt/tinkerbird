@@ -1,0 +1,21 @@
+{
+  "id": "/owner",
+  "name": "Tinkerbird",
+  "short_name": "Tinkerbird",
+  "description": "Your shop: what every counter took, privately, and the only phone that can spend it.",
+  "start_url": "/owner",
+  "scope": "/owner",
+  "display": "standalone",
+  "background_color": "#1b2022",
+  "theme_color": "#1b2022",
+  "categories": ["business", "finance"],
+  "icons": [
+    { "src": "/icons/owner-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/owner-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/owner-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/story/tray.webp", "sizes": "620x1343", "type": "image/webp", "form_factor": "narrow", "label": "What your counters took" },
+    { "src": "/story/cashed.webp", "sizes": "620x1343", "type": "image/webp", "form_factor": "narrow", "label": "Cashing out" }
+  ]
+}

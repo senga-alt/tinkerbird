@@ -1,0 +1,20 @@
+{
+  "id": "/counter",
+  "name": "Tinkerbird Counter",
+  "short_name": "Counter",
+  "description": "The spare phone on your table. It says when a payment has really landed, and it can't spend.",
+  "start_url": "/counter",
+  "scope": "/counter",
+  "display": "standalone",
+  "background_color": "#1b2022",
+  "theme_color": "#1b2022",
+  "categories": ["business", "finance"],
+  "icons": [
+    { "src": "/icons/counter-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/counter-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/counter-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/story/heard.webp", "sizes": "620x1343", "type": "image/webp", "form_factor": "narrow", "label": "Paid and final" }
+  ]
+}
