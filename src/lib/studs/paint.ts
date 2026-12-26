@@ -107,7 +107,7 @@ void main() {
     vec4 near = texture2D(uSoft, (q + .5) / uGrid);
     float here = near.a;
     // Smooth patches are toned to match the studs around them, so words never sit in a visible box.
-    ground *= mix(1. - .2 * depth, 1., clamp(here, 0., 1.)) * (depth < .9 ? mix(.965, 1., here) : 1.);
+    ground *= mix(1. - .19 * depth, 1., clamp(here, 0., 1.)) * (depth < .9 ? mix(.965, 1., here) : 1.);
     if (here > .01) {
       // Lit studs spill light onto the surface around them.
       vec4 spill = texture2D(uSoft, (q + vec2(1.2, .6) + .5) / uGrid) + texture2D(uSoft, (q + vec2(-1.2, .6) + .5) / uGrid) + texture2D(uSoft, (q + vec2(0., -1.3) + .5) / uGrid) + near;

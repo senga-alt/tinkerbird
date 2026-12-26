@@ -93,16 +93,20 @@ export class StudField {
       this.speed = new Float32Array(n);
     }
     const fade = pitch * 5;
+    // On a wide screen the words have the left half to themselves, and the studs fade in towards the picture.
+    const beside = width > height && hub.x > width * 0.6;
     for (let row = 0, i = 0; row < rows; row += 1) for (let col = 0; col < cols; col += 1, i += 1) {
       const x = this.origin.x + col * pitch;
       const y = this.origin.y + row * pitch;
       this.distance[i] = Math.hypot(x - hub.x, y - hub.y) / this.unit;
       // Studs shrink away towards the edge of their region instead of stopping in a line.
       let p = clamp((y - region.y) / fade) * clamp((region.y + region.h - y) / fade) * clamp((x - region.x) / pitch + 0.5) * clamp((region.x + region.w - x) / pitch + 0.5);
+      if (beside) p *= smooth((x - hub.x) / (width * 0.24) + 1.25);
       for (const box of clear) {
         const dx = Math.max(box.x - x, 0, x - box.x - box.w);
         const dy = Math.max(box.y - y, 0, y - box.y - box.h);
-        p *= smooth(Math.hypot(dx, dy) / (pitch * 5) - 0.12);
+        // Words get a wide, soft clearing. A short label inside the field gets a small round one.
+        p *= box.w < 90 ? smooth(Math.hypot(dx, dy) / (pitch * 4.5) - 0.15) : smooth(Math.hypot(dx, dy) / (pitch * 9) - 0.08);
       }
       this.presence[i] = p;
     }
