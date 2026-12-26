@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Action, View } from "@/lib/pay/view";
 import { Layer } from "@/components/counter/layer";
 import base from "@/components/counter/counter.module.css";
+import { Mark } from "@/components/mark";
 import { Studs } from "@/components/studs/studs";
 import css from "./pay.module.css";
 
@@ -31,6 +32,7 @@ export function PayScreen({ view, counter, onAction }: { view: View; counter: st
       <main ref={main} tabIndex={-1} className={base.screen} aria-label={counter ? `Pay ${counter}, ${view.status}` : view.status}>
         <div className={base.region} data-stud="region" aria-hidden="true" />
         <header className={base.head} data-stud="clear">
+          <Mark className={base.mark} />
           <h1>{counter ? `To ${counter}` : "Payment"}</h1>
           <p>{view.status}</p>
         </header>

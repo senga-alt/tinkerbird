@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Closing } from "@/components/landing/closing";
 import { CounterDemo } from "@/components/landing/counter-demo";
+import { Mark } from "@/components/mark";
 import css from "@/components/landing/landing.module.css";
 import { WhoSees } from "@/components/landing/who-sees";
 import { lockedText } from "@/lib/demo/locked";
@@ -57,7 +58,7 @@ export default function Home() {
         </div>
       </section>
       <Closing />
-      <footer className={css.foot}><p>Tinkerbird. Private USDT payments on BNB Chain, through AnomaPay.</p></footer>
+      <footer className={css.foot}><Mark /><p>Tinkerbird. Private USDT payments on BNB Chain, through AnomaPay.</p></footer>
     </main>
   );
 }

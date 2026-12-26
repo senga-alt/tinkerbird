@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import base from "@/components/counter/counter.module.css";
 import { Layer } from "@/components/counter/layer";
+import { Mark } from "@/components/mark";
 import { Studs } from "@/components/studs/studs";
 import type { Payment, Step } from "@/lib/demo/payment";
 import { watchOffer } from "@/lib/home-screen";
@@ -105,7 +106,7 @@ export function CounterDemo() {
   return (
     <>
       <Surface scene={scene} label="Tinkerbird" className={css.hero}>
-        <header className={css.head} data-stud="clear"><p>Tinkerbird</p>{paid ? <p className={css.status}>{phase.at === "heard" ? "Heard just now" : "Heard earlier"}</p> : <Link href="/owner">Open your shop</Link>}</header>
+        <header className={css.head} data-stud="clear"><p className={css.logo}><Mark />Tinkerbird</p>{paid ? <p className={css.status}>{phase.at === "heard" ? "Heard just now" : "Heard earlier"}</p> : <Link href="/owner">Open your shop</Link>}</header>
         {scene.amount && <Amount text={scene.amount} />}
         <div className={base.stage} data-stud="hub">
           {phase.at === "asking" && <Layer word="ukulele" layer="near" className={`${base.layer} ${base.above}`} />}
@@ -169,7 +170,7 @@ function Fool({ real }: { real: () => Promise<Payment> }) {
   const all = tried.length === TRICKS.length, done = now?.why;
   return (
     <Surface scene={scene} label="Try to fool it" id="fool" className={css.fool} afterMs={1200}>
-      <header className={css.head} data-stud="clear"><p>Front counter</p><p className={css.status}>Lemon, not paid</p></header>
+      <header className={css.head} data-stud="clear"><p className={css.logo}><Mark />Front counter</p><p className={css.status}>Lemon, not paid</p></header>
       <Amount text="500.00" />
       <div className={`${base.stage} ${css.hand}`} data-stud="hub">{now && <Slip key={now.trick} trick={now.trick} refused={now.why !== null && !now.failed} />}</div>
       <div className={base.words} data-stud="clear" aria-live="polite">

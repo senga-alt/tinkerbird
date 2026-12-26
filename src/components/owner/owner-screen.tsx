@@ -5,6 +5,7 @@ import { encode } from "uqr";
 import base from "@/components/counter/counter.module.css";
 import { Layer } from "@/components/counter/layer";
 import { RowList } from "@/components/counter/row-list";
+import { Mark } from "@/components/mark";
 import { Studs } from "@/components/studs/studs";
 import type { Action, Field, Lying, Row, View } from "@/lib/owner/view";
 import css from "./owner.module.css";
@@ -32,7 +33,7 @@ export function OwnerScreen({ view, code, typed, onType, onAction }: OwnerScreen
       <Studs scene={`${key}:${tray?.length ?? 0}:${view.rows.length}`} ground={ground} mood={mood} figure={amount} sign={view.sign} part={0} landing={null} />
       <main ref={main} tabIndex={-1} className={base.screen} aria-label={`Your shop, ${view.status}`}>
         <div className={base.region} data-stud="region" aria-hidden="true" />
-        <header className={base.head} data-stud="clear"><h1>Your shop</h1><p>{view.status}</p></header>
+        <header className={base.head} data-stud="clear"><Mark className={base.mark} /><h1>Your shop</h1><p>{view.status}</p></header>
         {amount !== null && (
           <div className={base.amount} data-long={amount.length > 5 || undefined} style={{ "--ems": ems(amount) } as React.CSSProperties}>
             <span data-stud="figure">{amount}</span>{!view.count && <small data-stud="clear">USDT</small>}

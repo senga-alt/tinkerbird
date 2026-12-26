@@ -11,6 +11,8 @@
 .surface.surface > div { user-select: text; -webkit-user-select: text; }
 
 .head { grid-row: 1; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: clamp(1.0625rem, 4.6cqw, 1.3rem); font-weight: 600; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo svg { height: 1.4em; margin-top: -0.1em; }
 .head a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; }
 .head a:hover { text-decoration: underline; }
 .status { display: flex; align-items: center; gap: 0.5em; font-weight: 500; }
@@ -122,7 +124,8 @@
 .plain ul { margin-top: 16px; }
 .plain li { padding-block: 13px; border-top: 1px solid rgb(20 16 10 / 0.22); }
 
-.foot { padding-block: 22px 30px; font-size: 1rem; color: var(--color-paper-quiet); background: #0d1112; }
+.foot svg { flex: none; height: 22px; }
+.foot { display: flex; align-items: center; gap: 12px; padding-block: 22px 30px; font-size: 1rem; color: var(--color-paper-quiet); background: #0d1112; }
 
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) { .fool.surface { --counter-height: max(100svh, 640px); } }
 @container counter (min-width: 640px) and (min-aspect-ratio: 1/1) {

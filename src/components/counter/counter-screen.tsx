@@ -5,6 +5,7 @@ import { encode } from "uqr";
 import type { Action, Button, Row, State, View } from "@/lib/counter/view";
 import type { Mood } from "@/lib/studs/field";
 import { Studs } from "@/components/studs/studs";
+import { Mark } from "@/components/mark";
 import { Layer } from "./layer";
 import { RowList } from "./row-list";
 import css from "./counter.module.css";
@@ -88,7 +89,7 @@ export function CounterScreen({ view, counter, code, onAction, onKey, onSound, l
       <main ref={main} tabIndex={-1} className={css.screen} aria-label={`${counter}, ${view.status}`}>
         <div className={css.region} data-stud="region" aria-hidden="true" />
         <header className={css.head} data-stud="clear">
-          <h1>{counter}</h1>
+          <Mark className={css.mark} /><h1>{counter}</h1>
           {view.mute && <button type="button" className={css.muted} onClick={onSound}>Sound off</button>}
           <p>{view.status}{view.more > 0 && ` · ${view.more} more`}</p>
         </header>
