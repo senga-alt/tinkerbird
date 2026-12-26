@@ -1,4 +1,4 @@
-<img src="src/app/icon.svg" width="72" alt="">
+<a href="https://tinkerbird.vercel.app"><img src="src/app/opengraph-image.jpg" width="1200" alt="Tinkerbird, for shops on AnomaPay. Hear when your USDT has really landed. A ukulele lies on a green surface of small studs, with a ring of light around it."></a>
 
 # Tinkerbird
 
@@ -8,7 +8,13 @@
 
 ## The problem
 
-A shop that takes USDT has to know when a customer has really paid. Staff can look at the customer's screen, which can be faked, or hold the owner's wallet, which can be emptied. An ordinary shop address also shows everyone who looks what the shop takes.
+Shops have handed over goods for fake USDT. In September 2026, [GNcrypto reported](https://www.gncrypto.news/news/counterfeit-usdt-tokens-defraud-venezuelan-merchants) that it was happening across Venezuela, because many tills and wallet apps show a balance "without checking the token's contract address". One merchant told them: "We thought we had been paid in dollars. By the time we realized something was wrong, the buyer had already left."
+
+Staff can look at the customer's screen, which can be faked, or hold the owner's wallet, which can be emptied. An ordinary shop address also shows everyone who looks what the shop takes.
+
+## What's different
+
+Each counter hears only its own USDT, and the chain doesn't show which shop was paid. Neither half is new on its own. Sound boxes for public chains announce payments that anyone can add up. Shop apps for Monero keep payments private, but the one key they use sees everything the wallet receives.
 
 ## What it does
 
@@ -23,7 +29,7 @@ A shop that takes USDT has to know when a customer has really paid. Staff can lo
 | [`/`](https://tinkerbird.vercel.app) | Anyone: a real payment, three tricks, and who sees what |
 | [`/owner`](https://tinkerbird.vercel.app/owner) | The owner. Holds the only key that can spend |
 | [`/counter`](https://tinkerbird.vercel.app/counter) | The spare phone. Holds one key, which can only listen |
-| [`/pay`](https://tinkerbird.vercel.app/pay) | The customer, by scanning the counter's code |
+| `/pay` | The customer, by scanning the counter's code. It has nothing to show without one |
 | [`/try`](https://tinkerbird.vercel.app/try) | Anyone, on one device. The counter's own screens and rules with a pretend payment, always labelled as practice |
 
 ## How AnomaPay makes it possible
@@ -38,26 +44,41 @@ A real counter turns green only when all of these are true:
 
 ## Proof
 
-Real USDT on BNB Chain, 25 December 2026. Both transactions were made in desktop Chrome with a scripted wallet, and one demo wallet played both the customer and the owner.
+### Can the chain say whose shop was paid?
+
+Every payment our test counters were ever sent is [in a list](public/payments.json): 26 payments, 0.42 USDT. `pnpm proof` reads everything BNB Chain shows about each one and looks for the shop. Then it does the same to the 26 latest ordinary USDT payments. On 26 December 2026 it found:
+
+| What anybody can read | Ordinary USDT payments | Payments to our counters |
+|---|---|---|
+| Who was paid | 26 of 26 | **0 of 26** |
+| Who paid | 26 of 26 | 4 of 26 |
+| How much | 26 of 26 | 4 of 26 |
+
+It looks for every part of the shop's own address, and for anything else that is in every payment to one shop and in no other. The 4 came from an ordinary wallet, which is how `/pay` works. The other 22 came from inside AnomaPay. With the counters' listening keys, all 26 open. The command takes about 15 seconds, needs no key of yours and sends nothing.
+
+### Does it work with real money?
+
+Yes, so far on a computer. Real USDT on BNB Chain, 25 December 2026. Both transactions were made in desktop Chrome with a scripted wallet, and one demo wallet played both the customer and the owner.
 
 | What | Time | Transaction |
 |---|---|---|
 | 0.05 USDT paid to a new shop; the counter turned green | 20.0 s after Pay | [0x787b…76ff](https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff) |
 | The same money cashed out, less AnomaPay's fee of 0.01375 | 15.5 s after Cash out | [0x7cd4…69ab](https://bscscan.com/tx/0x7cd416a34fdaa7c31b0588610a79f748efb6ea1e2f972c508e145f01696069ab) |
 
-In an earlier test on a computer, two counters heard 22 of 22 real payments with no false announcement. Half were heard within 19.8 seconds, 20 within 27.1, and the slowest took 37.4.
+In an earlier test on a computer, two counters heard 22 of 22 real payments with no false announcement. Half were heard within 19.8 seconds, 20 within 27.1, and the slowest took 37.4. An ordinary transfer is final in about 2 seconds, so hiding the shop costs time.
 
 ## What it doesn't hide, and what isn't proven
 
 - Paying from an ordinary wallet shows who paid and how much. Only the shop is hidden.
 - AnomaPay's server sees the payments it makes proofs for.
+- AnomaPay is young on BNB Chain, so a payment has few others to hide among. Someone who knows the moment of a sale can probably pick it out. Every shop that joins makes that harder.
 - Cashing out shows the wallet and the amount. Right after a sale, someone could connect the two.
 - A voice can be faked by another phone. The counter's own screen decides.
 - Someone who copies a counter's code can hear that counter's payments. The counter notices only when the copy opens a sale of its own.
 - It hasn't been tested on a real phone, or with a wallet app a customer would use.
 - Payments from AnomaPay's own app don't carry the sale's secret. Staff match those by hand, and they never turn the screen green.
 
-The listening key in [`src/lib/demo/payment.ts`](src/lib/demo/payment.ts) is published on purpose, so your browser can open the payment on the home page. It can't spend, and that shop is empty.
+The listening keys in [`src/lib/demo/payment.ts`](src/lib/demo/payment.ts) and [`public/payments.json`](public/payments.json) are published on purpose, so anyone can open those payments. They can't spend, and nobody uses those counters any more.
 
 ## Run it
 
@@ -67,6 +88,7 @@ Node 26 and pnpm. It needs no keys and no settings.
 pnpm install
 pnpm dev                                  # http://localhost:3000
 pnpm lint && pnpm typecheck && pnpm test
+pnpm proof                                # reads the 26 test payments, sends nothing
 ```
 
 It talks to BNB Chain mainnet, because AnomaPay has no testnet. Paying spends real money.

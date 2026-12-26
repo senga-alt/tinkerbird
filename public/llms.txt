@@ -4,6 +4,10 @@
 
 A shop's staff open a sale on a spare phone. The customer scans its code and pays USDT on BNB Chain through AnomaPay. The phone opens the payment with a key that can only listen, checks it, waits until two separate node operators say it is final, then says the amount and the sale's word out loud. A fake receipt gets silence.
 
+The problem: shops have handed over goods for fake USDT. [GNcrypto reported it across Venezuela](https://www.gncrypto.news/news/counterfeit-usdt-tokens-defraud-venezuelan-merchants) on 20 September 2026: many tills and wallet apps show a balance "without checking the token's contract address".
+
+What's different: each counter hears only its own USDT, and the chain doesn't show which shop was paid. Sound boxes for public chains announce payments that anyone can add up. Shop apps for Monero use one key that sees everything the wallet receives.
+
 - `/` plays one real payment again: the browser fetches it from BNB Chain, opens it and checks it. Then it offers three ways to try to fool the counter.
 - `/owner` is the owner's phone: make a shop, give counters their codes, see takings, back up with 12 words, cash out.
 - `/counter` is the spare phone. `/pay` is the customer's page.
@@ -11,11 +15,13 @@ A shop's staff open a sale on a spare phone. The customer scans its code and pay
 
 ## Proof
 
+- [Every payment our test counters were ever sent](https://tinkerbird.vercel.app/payments.json): 26 payments, 0.42 USDT. In everything BNB Chain shows about them, 0 of 26 name the shop, and 4 of 26 show who paid and how much. An ordinary USDT payment shows all three, always. `pnpm proof` in the repository checks this against the chain in about 15 seconds.
 - [A real payment of 0.05 USDT](https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff), 25 December 2026. The counter turned green 20.0 seconds after Pay was pressed.
 - [The same money cashed out](https://bscscan.com/tx/0x7cd416a34fdaa7c31b0588610a79f748efb6ea1e2f972c508e145f01696069ab): 0.03625 USDT arrived after AnomaPay's fee of 0.01375.
-- Both were made in desktop Chrome with a scripted wallet, not on a phone.
+- Those two were made in desktop Chrome with a scripted wallet, not on a phone.
 
 ## What it doesn't hide
 
 - Paying from an ordinary wallet shows who paid and how much. Only the shop is hidden.
 - AnomaPay's server sees the payments it makes proofs for.
+- AnomaPay is young on BNB Chain, so a payment has few others to hide among. Someone who knows the moment of a sale can probably pick it out.
