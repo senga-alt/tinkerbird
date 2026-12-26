@@ -53,7 +53,7 @@ export function TryApp() {
         <CounterBoard before={before} live={live} session={running?.session ?? null} look={look} level={running?.level ?? silent} practice={{ code, tell: setState }} />
       </div>
       <aside className={css.side} aria-label="Practice">
-        <div className={css.top}><Link href="/" className={css.home}><Mark /><span>Tinkerbird</span></Link><p className={css.tag}>Practice. No real money.</p></div>
+        <div className={css.top}><Link href="/" className={css.home} aria-label="Tinkerbird"><Mark /><span>Tinkerbird</span></Link><p className={css.tag}>Practice. No real money.</p></div>
         <div className={css.words} aria-live="polite">
           <p className={css.say}>{say}</p>
           <p className={css.hint}>{hint}</p>
