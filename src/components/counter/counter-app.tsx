@@ -1,9 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { keepAwake } from "@/lib/counter/awake";
 import { NAP_MS, type Session, type Snapshot } from "@/lib/counter/session";
-import { BAD_PAIRING, BAD_PASTE, ELSEWHERE, failed, STARTING, taken, UNPAIRED, UNPAIRED_APP, viewOf, type Action, type View } from "@/lib/counter/view";
+import { BAD_PAIRING, BAD_PASTE, ELSEWHERE, failed, STARTING, taken, UNPAIRED, UNPAIRED_APP, viewOf, type Action, type State, type View } from "@/lib/counter/view";
 import { cantStayOn, isApp, isApple, keepOffline, watchOffer, type Offer } from "@/lib/home-screen";
 import { press, typed } from "@/lib/money";
 import { CounterScreen } from "./counter-screen";
@@ -113,8 +114,11 @@ export function CounterApp() {
 }
 
 /** One running session on screen: what staff type and press goes in, what it knows comes out. */
-type Board = Pick<ReturnType<typeof useCounter>, "before" | "live" | "session" | "look" | "level"> & Partial<ReturnType<typeof useCounter>>;
-export function CounterBoard({ before, live, session, look, level, choose = null, link = null, setBefore, drowsy = false, stayOn }: Board) {
+type Board = Pick<ReturnType<typeof useCounter>, "before" | "live" | "session" | "look" | "level"> & Partial<ReturnType<typeof useCounter>> & {
+  /** Set on the practice page: what its code opens instead of a payment, and who wants to know what is on screen. */
+  practice?: { code: string; tell: (state: State) => void };
+};
+export function CounterBoard({ before, live, session, look, level, choose = null, link = null, setBefore, drowsy = false, stayOn, practice }: Board) {
   const [typing, setTyping] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [offer, setOffer] = useState<Offer>(null);
@@ -122,14 +126,18 @@ export function CounterBoard({ before, live, session, look, level, choose = null
   const [copied, setCopied] = useState(false);
   const starting = useRef(false), home = useRef<ReturnType<typeof watchOffer> | null>(null);
 
+  const router = useRouter();
+  const real = !practice, tell = practice?.tell;
   useEffect(() => {
+    if (!real) return;
     const watch = (home.current = watchOffer("/counter", setOffer));
     return watch.stop;
-  }, []);
+  }, [real]);
 
   const view = live ? viewOf(live.snapshot, { typing, asking, offer, showing, copied, drowsy: drowsy ? (isApple() ? "iphone" : "other") : null }, live.at) : before;
   const { state, until } = view;
   const at = live?.at;
+  useEffect(() => tell?.(state), [tell, state]);
 
   useEffect(() => {
     if (at === undefined) return;
@@ -141,6 +149,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
   const act = useCallback(async (action: Action) => {
     if (action.do === "retry" && (!session || session.getSnapshot().broken)) return location.reload();
     if (action.do === "reload") return location.reload();
+    if (action.do === "practice") return router.push("/try");
     if (action.do === "keep-counter" || action.do === "replace-counter") return choose?.(action.do === "replace-counter");
     if (action.do === "paste-link") {
       const text = await navigator.clipboard.readText().catch(() => null);
@@ -182,7 +191,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
       case "retry": return session.retry();
       case "stay-on": return stayOn?.();
     }
-  }, [session, typing, choose, offer, link, setBefore, stayOn]);
+  }, [session, typing, choose, offer, link, setBefore, stayOn, router]);
 
   // Back on a phone goes back to the list, instead of closing the counter.
   const away = typing !== null || Boolean(live?.snapshot.saleId);
@@ -221,6 +230,6 @@ export function CounterBoard({ before, live, session, look, level, choose = null
   }, [state, key, act]);
 
   const sale = view.stage === "code" && live ? live.snapshot.sales.find((s) => s.id === view.saleId) : undefined;
-  const code = session && sale ? `${location.origin}/pay#${session.offer(sale)}` : null;
+  const code = !session || !sale ? null : practice ? practice.code : `${location.origin}/pay#${session.offer(sale)}`;
   return <CounterScreen view={view} counter={live?.snapshot.counter ?? "Counter"} code={code} onAction={(action) => void act(action)} onKey={key} onSound={() => void session?.turnSoundOn()} level={level} />;
 }

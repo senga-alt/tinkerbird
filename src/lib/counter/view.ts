@@ -20,7 +20,7 @@ export type State =
 export type Ground = "asleep" | "listening" | "checking" | "paid" | "stop" | "deaf";
 
 export type Action =
-  | { do: "new-sale" | "back" | "start-sale" | "sound-on" | "screen-only" | "clear-missed" | "retry" | "keep-counter" | "replace-counter" | "ask-cancel" | "keep" | "home" | "home-done" | "copy-link" | "paste-link" | "stay-on" | "reload" }
+  | { do: "new-sale" | "back" | "start-sale" | "sound-on" | "screen-only" | "clear-missed" | "retry" | "keep-counter" | "replace-counter" | "ask-cancel" | "keep" | "home" | "home-done" | "copy-link" | "paste-link" | "stay-on" | "reload" | "practice" }
   | { do: "cancel" | "show"; sale: string }
   | { do: "clear" | "accept-late"; tag: Hex }
   | { do: "match"; tag: Hex; sale: string };
@@ -203,7 +203,7 @@ export function viewOf(s: Snapshot, local: Local, now: number): View {
 /** Screens for before the counter is running. */
 const still = { amount: null, word: null, stage: "none", sign: null, saleId: null, message: "", buttons: [], rows: [], mute: false, tag: null, more: 0, until: null } satisfies Partial<View>;
 export const STARTING: View = { ...still, state: "connecting", ground: "asleep", status: "Starting", headline: "Getting ready to listen.", message: "Not listening yet. This takes a few seconds." };
-export const UNPAIRED: View = { ...still, state: "unpaired", ground: "asleep", sign: "scan", status: "Not set up", headline: "Set up this counter.", message: "On the owner’s phone, add a counter. Then scan its code with this phone’s camera." };
+export const UNPAIRED: View = { ...still, state: "unpaired", ground: "asleep", sign: "scan", status: "Not set up", headline: "Set up this counter.", message: "On the owner’s phone, add a counter. Then scan its code with this phone’s camera.", buttons: [{ label: "Try a practice sale", action: { do: "practice" } }] };
 export const BAD_PAIRING: View = { ...UNPAIRED, headline: "That code didn’t work.", message: "Show the code again on the owner’s phone, then scan it with this phone’s camera." };
 /** The same on an iPhone's home screen, which shares nothing with Safari. The camera opens Safari, so the link has to be carried over. */
 export const UNPAIRED_APP: View = { ...UNPAIRED, message: "Scan the owner’s code with this phone’s camera. On the page that opens, tap Home screen, then Copy link. Then come back here.", buttons: [{ label: "Paste link", action: { do: "paste-link" }, main: true }] };
