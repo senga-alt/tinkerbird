@@ -12,6 +12,12 @@ export const isApple = ({ userAgent, maxTouchPoints }: Pick<Navigator, "userAgen
 /** Opened from the home screen, not in a browser. */
 export const isApp = () => matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || Reflect.get(navigator, "standalone") === true;
 
+/** Before iOS 18.4, a page on the home screen was told that its screen would stay on, and then it went off (WebKit bug 254545). */
+export const cantStayOn = ({ userAgent }: Pick<Navigator, "userAgent"> = navigator, app = isApp()) => {
+  const [, major, minor] = /(?:iPhone|CPU) OS (\d+)_(\d+)/.exec(userAgent) ?? [];
+  return app && major !== undefined && Number(major) * 100 + Number(minor) < 1804;
+};
+
 /** Chrome's offer. It comes once for each visit and is good for one use, so it is held here while the visitor moves between pages. */
 let held: InstallEvent | null = null;
 
