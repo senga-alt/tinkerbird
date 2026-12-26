@@ -63,7 +63,7 @@ export function viewOf(page: Page, now: number): View {
   const { offer, payment, wallets, fee } = page;
   if (page.failed) return { ...none, key: "stopped", status: "Stopped", sign: "stop", headline: "This page didn’t load.", message: "Check your internet, then try again.", buttons: [{ label: "Try again", action: { do: "reload" }, main: true }] };
   if (offer === undefined) return { ...none, key: "opening", status: "Opening", message: "" };
-  if (offer === null) return { ...none, key: "broken", status: "No sale", sign: "scan", headline: "Scan the code again.", message: "This link is missing its sale.", detail: "Some wallets drop it. If that keeps happening, use the scanner inside your wallet app." };
+  if (offer === null) return { ...none, key: "broken", status: "No sale", sign: "scan", headline: "Scan the code again.", message: "This link is missing its sale.", detail: "Some wallets drop it. If that keeps happening, use the scanner inside your wallet app.", buttons: [{ label: "What is Tinkerbird?", action: { do: "go", to: "/" } }] };
 
   const word = title(offer.word);
   const amount = owed(offer.left);

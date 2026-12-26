@@ -72,7 +72,7 @@ export function PayScreen({ view, counter, onAction }: { view: View; counter: st
         </div>
         <div className={`${base.buttons} ${css.buttons}`} data-stud="clear">
           {view.buttons.map(({ label, action, main }) => link(action)
-            ? <a key={label} className={`${main ? base.main : base.other} ${css.link}`} href={link(action)!} target="_blank" rel="noreferrer">{label}</a>
+            ? <a key={label} className={`${main ? base.main : base.other} ${css.link}`} href={link(action)!} target={link(action)!.startsWith("/") ? undefined : "_blank"} rel="noreferrer">{label}</a>
             : <button key={label} type="button" className={main ? base.main : base.other} onClick={(event) => act(action, event.timeStamp)}>{label}</button>)}
         </div>
       </main>
