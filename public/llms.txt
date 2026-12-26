@@ -16,9 +16,10 @@ What's different: each counter hears only its own USDT, and the chain doesn't sh
 ## Proof
 
 - [Every payment our test counters were ever sent](https://tinkerbird.vercel.app/payments.json): 26 payments, 0.42 USDT. In everything BNB Chain shows about them, 0 of 26 name the shop, and 4 of 26 show who paid and how much. An ordinary USDT payment shows all three, always. `pnpm proof` in the repository checks this against the chain in about 15 seconds.
-- [A real payment of 0.05 USDT](https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff), 25 December 2026. The counter turned green 20.0 seconds after Pay was pressed.
+- [A real sale between two phones](https://bscscan.com/tx/0xdb3ab61b625c6faa46ce5eeda1364411ba56f3b0df587a1e0f1b8ea8c952e5b2), 26 December 2026: an iPhone with Binance Wallet paid 0.10 USDT, and the counter, an Android phone, turned green 21.4 seconds after the customer signed and said "Ten cents. Croissant." It was our own test, on the live site. [That money cashed out](https://bscscan.com/tx/0x0cd07c8cf1c055e4022695df401c225522f70df040047f1cf4de6ac53c348b26) 16.8 seconds after Cash out was pressed on a computer: 0.086371 USDT arrived after AnomaPay's fee of 0.013628. This counter's key isn't published, so the sale isn't in the list of 26.
+- [An earlier payment of 0.05 USDT](https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff), 25 December 2026. The counter turned green 20.0 seconds after Pay was pressed.
 - [The same money cashed out](https://bscscan.com/tx/0x7cd416a34fdaa7c31b0588610a79f748efb6ea1e2f972c508e145f01696069ab): 0.03625 USDT arrived after AnomaPay's fee of 0.01375.
-- Those two were made in desktop Chrome with a scripted wallet, not on a phone.
+- The 0.05 payment and its cash-out were made in desktop Chrome with a scripted wallet. Not tried yet: other wallet apps on a phone, an iPhone as the counter, and a full day on a shop counter.
 
 ## What it doesn't hide
 
