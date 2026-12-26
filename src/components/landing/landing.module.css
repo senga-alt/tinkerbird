@@ -75,11 +75,11 @@
 :is(.story, .plain) h2 { font-size: clamp(2.375rem, 11.4vw, 3.75rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* One payment on four real screens, close enough to read the figure and see what landed. All four are in view at once. */
+/* One sale in four pictures. All four are in view at once. */
 .story { padding-block: clamp(52px, 12vw, 104px) clamp(44px, 10vw, 88px); }
 .story ol { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 14px; margin-top: 28px; }
-.story img { width: 100%; height: auto; aspect-ratio: 620 / 818; object-fit: cover; object-position: 0 15%; border-radius: clamp(18px, 5vw, 30px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 6px 14px 24px rgb(0 0 0 / 0.5); }
-.time { margin-top: 14px; font-size: clamp(1.875rem, 8.6vw, 2.5rem); font-weight: 700; font-stretch: 85%; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.story img { width: 100%; height: auto; aspect-ratio: 620 / 818; border-radius: clamp(18px, 5vw, 30px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 6px 14px 24px rgb(0 0 0 / 0.5); }
+.figure { margin-top: 14px; font-size: clamp(1.875rem, 8.6vw, 2.5rem); font-weight: 700; font-stretch: 85%; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
 .story h3 { margin-top: 4px; font-size: clamp(1.0625rem, 4.7vw, 1.375rem); font-weight: 600; line-height: 1.2; text-wrap: balance; }
 .note { max-width: 62ch; margin-top: 30px; font-size: 1rem; line-height: 1.45; color: var(--color-paper-quiet); text-wrap: pretty; }
 .proof { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 6px; }
@@ -132,7 +132,7 @@
   .story, .plain, .foot { --pad: clamp(20px, 3.4vw, 56px); }
   :is(.story, .plain) h2 { font-size: clamp(3rem, 5.6vw, 6rem); }
   .story ol { margin-top: 48px; }
-  .time { margin-top: 22px; font-size: clamp(2.5rem, 4vw, 4.25rem); }
+  .figure { margin-top: 22px; font-size: clamp(2.5rem, 4vw, 4.25rem); }
   .story h3 { font-size: clamp(1.25rem, 1.7vw, 1.75rem); }
   /* The picture stands on the right the whole way down. Everything said about it is on the left. */
   .plain { grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 6vw; row-gap: 30px; }

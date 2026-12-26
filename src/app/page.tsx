@@ -7,15 +7,15 @@ import css from "@/components/landing/landing.module.css";
 import { WhoSees } from "@/components/landing/who-sees";
 import { lockedText } from "@/lib/demo/locked";
 
-const PAID = "https://bscscan.com/tx/0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff";
-const CASHED = "https://bscscan.com/tx/0x7cd416a34fdaa7c31b0588610a79f748efb6ea1e2f972c508e145f01696069ab";
+const PAID = "https://bscscan.com/tx/0xdb3ab61b625c6faa46ce5eeda1364411ba56f3b0df587a1e0f1b8ea8c952e5b2";
+const CASHED = "https://bscscan.com/tx/0x0cd07c8cf1c055e4022695df401c225522f70df040047f1cf4de6ac53c348b26";
 
-/** Close-ups of real screens. What changes from one to the next is the figure and what lies under it. */
+/** One real sale, and the fake it's told apart from. The screens are recordings, standing in a shop we drew. */
 const STORY = [
-  { shot: "sent", time: "0 s", title: "Your customer pays", alt: "The customer’s phone: 0.05 USDT, sent" },
-  { shot: "heard", time: "20.0 s", title: "The counter says it", alt: "The counter: 0.05 USDT and a ukulele, on green" },
-  { shot: "tray", time: "26.6 s", title: "It’s on your phone", alt: "The owner’s phone: 0.05 USDT, with the ukulele lying on it" },
-  { shot: "cashed", time: "+15.5 s", title: "You cash out", alt: "The owner’s phone: 0.03625 USDT, cashed out" },
+  { shot: "silence", says: "Silence", title: "A fake payment", alt: "A customer’s phone says paid, stamped fake. The counter beside it still shows its code: nothing has landed yet" },
+  { shot: "voice", says: "21.4 s", title: "A real one speaks", alt: "The counter on a shop table, turned green: 0.10 USDT, croissant, paid and final" },
+  { shot: "chain", says: "Hidden", title: "Which shop was paid", alt: "What BNB Chain shows: who paid, 0x0B24…C28b. How much, 0.10 USDT. Paid to AnomaPay. Which shop, not shown" },
+  { shot: "owner", says: "0.10 USDT", title: "Only you can spend it", alt: "The owner’s phone: 0.10 USDT from the front counter, with a button to cash out" },
 ];
 
 // From here the home screen gets the owner's app: it is the one people keep.
@@ -26,17 +26,17 @@ export default function Home() {
     <main className={css.page}>
       <CounterDemo />
       <section className={css.story} aria-labelledby="story">
-        <h2 id="story">Five cents, all the way.</h2>
+        <h2 id="story">Ten cents, all the way.</h2>
         <ol>
-          {STORY.map(({ shot, time, title, alt }) => (
+          {STORY.map(({ shot, says, title, alt }) => (
             <li key={shot}>
-              <Image src={`/story/${shot}.webp`} width={620} height={1343} alt={alt} sizes="(min-width: 900px) 22vw, 46vw" />
-              <p className={css.time}>{time}</p>
+              <Image src={`/story/${shot}.webp`} width={620} height={818} alt={alt} sizes="(min-width: 900px) 22vw, 46vw" />
+              <p className={css.figure}>{says}</p>
               <h3>{title}</h3>
             </li>
           ))}
         </ol>
-        <p className={css.note}>One real payment on 25 December 2026, in Chrome with a scripted wallet. One demo wallet played both customer and owner. AnomaPay kept 0.01375 as its fee.</p>
+        <p className={css.note}>One real sale between two phones, 26 December 2026, timed from the customer’s signature. The screens are recordings, the shop around them is drawn, and we made the fake. AnomaPay kept 0.013628 USDT when we cashed out.</p>
         <p className={css.proof}><a href={PAID} target="_blank" rel="noreferrer">See the payment</a> <a href={CASHED} target="_blank" rel="noreferrer">See the cash-out</a></p>
       </section>
       <section className={css.plain} aria-labelledby="who">
