@@ -9,6 +9,7 @@ import { Studs } from "@/components/studs/studs";
 import type { Payment, Step } from "@/lib/demo/payment";
 import { watchOffer } from "@/lib/home-screen";
 import { money } from "@/lib/money";
+import { picture, type Layer as Part } from "@/lib/pictures";
 import { FALL_MS, type Mood } from "@/lib/studs/field";
 import { VoicePlayer } from "@/lib/voice/player";
 import css from "./landing.module.css";
@@ -47,7 +48,10 @@ function Amount({ text }: { text: string }) {
   return <p className={base.amount} data-long={text.length > 5 || undefined} style={{ "--ems": ems(text) } as CSSProperties}><span data-stud="figure">{text}</span><small data-stud="clear">USDT</small></p>;
 }
 
-type Phase = { at: "idle" } | { at: Step; slow?: boolean } | { at: "heard" | "earlier"; paid: Payment; turn: number } | { at: "failed" };
+/** What the page shows by itself before anybody presses: the same payment, landing once, without a sound. */
+const REPLAY = { word: "ukulele", parts: ["near", "landed", "object"] as Part[], afterMs: 1300 };
+
+type Phase = { at: "idle" | "replay" | "rested" } | { at: Step; slow?: boolean } | { at: "heard" | "earlier"; paid: Payment; turn: number } | { at: "failed" };
 const STEPS: Record<Step, [string, string]> = {
   reading: ["Reading it from BNB Chain.", "One payment, made with real USDT."],
   opening: ["Opening it.", "With a key that can listen and can’t spend."],
@@ -85,6 +89,18 @@ export function CounterDemo() {
     } finally { clearTimeout(slow); }
   };
 
+  // The best thing it does is on the first screen: a payment lands and everything turns green. It waits for its pictures.
+  useEffect(() => {
+    let over = false;
+    const drawn = REPLAY.parts.map((part) => { const image = new Image(); image.src = picture(REPLAY.word, part); return image.decode(); });
+    void Promise.all([nap(REPLAY.afterMs), ...drawn]).then(async () => {
+      if (over) return;
+      setPhase((was) => (was.at === "idle" ? { at: "replay" } : was));
+      await nap(FRESH_MS);
+      if (!over) setPhase((was) => (was.at === "replay" ? { at: "rested" } : was));
+    }, () => {});
+    return () => { over = true; };
+  }, []);
   // From here the home screen gets the owner's page. An offer made now is kept for that page.
   useEffect(() => watchOffer("/owner").stop, []);
   // The kit is large. It is fetched once the page is quiet, so the first tap doesn't wait for it.
@@ -96,11 +112,12 @@ export function CounterDemo() {
   }, []);
 
   const paid = "paid" in phase ? phase.paid : null, step = phase.at in STEPS ? STEPS[phase.at as Step] : null;
+  const replay = phase.at === "replay" || phase.at === "rested", opening = replay || phase.at === "idle", word = paid?.word ?? (replay ? REPLAY.word : null);
   const scene: Scene = {
-    state: phase.at === "failed" ? "deaf" : phase.at === "earlier" ? "earlier" : phase.at === "heard" ? "heard" : step ? "checking" : "start",
-    ground: phase.at === "failed" ? "deaf" : phase.at === "heard" ? "paid" : step ? "checking" : "listening",
-    mood: phase.at === "failed" ? "still" : step ? "checking" : paid ? "still" : "listening",
-    amount: paid && money(paid.amount), landing: phase.at === "heard" ? `${paid!.log.transactionHash}${phase.turn}` : null, level,
+    state: phase.at === "failed" ? "deaf" : phase.at === "earlier" ? "earlier" : phase.at === "heard" ? "heard" : step ? "checking" : replay ? phase.at : "start",
+    ground: phase.at === "failed" ? "deaf" : phase.at === "heard" || phase.at === "replay" ? "paid" : step ? "checking" : "listening",
+    mood: phase.at === "failed" ? "still" : step ? "checking" : paid || phase.at === "replay" ? "still" : "listening",
+    amount: paid && money(paid.amount), landing: phase.at === "heard" ? `${paid!.log.transactionHash}${phase.turn}` : phase.at === "replay" ? "replay" : null, level,
   };
 
   return (
@@ -110,24 +127,24 @@ export function CounterDemo() {
         {scene.amount && <Amount text={scene.amount} />}
         <div className={base.stage} data-stud="hub">
           {phase.at === "asking" && <Layer word="ukulele" layer="near" className={`${base.layer} ${base.above}`} />}
-          {paid && (
-            <div key={(phase as { turn: number }).turn}>
-              <Layer word={paid.word} layer="near" className={`${base.layer} ${base.closing}`} />
-              <Layer word={paid.word} layer="landed" className={`${base.layer} ${base.landed}`} />
-              <Layer word={paid.word} layer="object" className={`${base.layer} ${base.object}`} />
+          {word && (
+            <div key={paid ? (phase as { turn: number }).turn : "replay"}>
+              <Layer word={word} layer="near" className={`${base.layer} ${base.closing}`} />
+              <Layer word={word} layer="landed" className={`${base.layer} ${base.landed}`} />
+              <Layer word={word} layer="object" className={`${base.layer} ${base.object}`} />
             </div>
           )}
         </div>
         <div className={base.words} data-stud="clear" aria-live="polite">
-          {!paid && <h1 className={`${base.headline} ${css.claim}`} data-small={phase.at !== "idle" || undefined}>{phase.at === "failed" ? "I can’t hear right now." : step ? step[0] : "Hear when your USDT has really landed."}</h1>}
+          {!paid && <h1 className={`${base.headline} ${css.claim}`} data-small={!opening || undefined}>{phase.at === "failed" ? "I can’t hear right now." : step ? step[0] : "Hear when your USDT has really landed."}</h1>}
           {paid && <h1 className={base.word}>{capital(paid.word)}</h1>}
           <p className={base.message}>{phase.at === "failed" ? "I couldn’t reach BNB Chain, and I won’t guess." : step ? ("slow" in phase && phase.slow ? "The connection is slow. Still trying." : step[1]) : paid ? (phase.at === "heard" ? "Paid and final." : "Paid earlier. Not a new payment.") : "A spare phone on the counter says it out loud. It can’t spend your money, and the chain can’t show whose shop was paid."}</p>
-          {phase.at === "idle" && <p className={base.detail}>For shops that take USDT, built on AnomaPay. Try it without a wallet.</p>}
+          {opening && <p className={base.detail} aria-live="off">{replay ? "Built on AnomaPay. This ukulele is a real payment from 25 December, replayed." : "Built on AnomaPay, for shops that take USDT. Try it here without a wallet."}</p>}
           {paid && <p className={base.detail}>A real payment from {day(paid.at)}. Your browser just fetched it, opened it, and had two node operators vouch for it: {paid.by.slice(0, 2).join(" and ")}. <a href={`https://bscscan.com/tx/${paid.log.transactionHash}`} target="_blank" rel="noreferrer">See the transaction</a></p>}
         </div>
         <div className={`${base.buttons} ${css.buttons}`} data-stud="clear">
           {paid ? <><button type="button" className={base.other} onClick={() => void hear()}>Again</button><a className={base.main} href="#fool">Try to fool it</a></>
-            : <button type="button" className={base.main} disabled={step !== null} onClick={() => void hear()}>{phase.at === "failed" ? "Try again" : step ? "Listening…" : "Hear a real payment"}</button>}
+            : <>{opening && <Link className={base.other} href="/try">Try a sale</Link>}<button type="button" className={base.main} disabled={step !== null} onClick={() => void hear()}>{phase.at === "failed" ? "Try again" : step ? "Listening…" : "Hear it"}</button></>}
         </div>
       </Surface>
       <Fool real={real} />

@@ -222,11 +222,11 @@
 .closing { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .above { animation: near 900ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  .shell[data-state="heard"] .object { animation: land 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards, bounce 260ms ease-out 340ms; }
-  .shell[data-state="heard"] .landed { animation: settle 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards; }
+  .shell:is([data-state="heard"], [data-state="replay"]) .object { animation: land 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards, bounce 260ms ease-out 340ms; }
+  .shell:is([data-state="heard"], [data-state="replay"]) .landed { animation: settle 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards; }
   /* Nothing says paid before the object touches down. */
   .shell[data-state="heard"] :is(.head p, .message, .detail, .buttons) { animation: hold 340ms step-end backwards; }
-  .shell[data-state="heard"] .closing { animation: close 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards; }
+  .shell:is([data-state="heard"], [data-state="replay"]) .closing { animation: close 340ms cubic-bezier(0.55, 0, 0.9, 0.55) backwards; }
 }
 @keyframes near { from { opacity: 0; transform: translate(16%, 20%) scale(1.5); } }
 @keyframes land { from { transform: translate(-26%, -74%) scale(1.7); } }
