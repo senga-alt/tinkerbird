@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CashKeep, CashState } from "@/lib/owner/cash";
 import type { Shop } from "@/lib/owner/shop";
 import type { TillState } from "@/lib/owner/till";
+import { keepOffline, watchOffer, type Offer } from "@/lib/home-screen";
 import { viewOf, type Action, type Page, type Place } from "@/lib/owner/view";
 import type { Found, Wallet } from "@/lib/pay/wallets";
 import { OwnerScreen } from "./owner-screen";
@@ -42,6 +43,12 @@ async function openTill(shop: Shop, current: () => Shop, change: (shop: Shop) =>
   });
   return { till, cash, pick: out.pickCoins, readAddress: out.readAddress, close: () => { till.stop(); cash.stop(); ledger.close(); } };
 }
+/** Everything this page can ever load, so that all of it is kept for opening with no internet. */
+async function keepWhole() {
+  const [{ prepare }] = await Promise.all([import("@/lib/counter/coin"), import("@/lib/shop/keys"), import("@/lib/owner/till"), import("@/lib/owner/ledger"), import("@/lib/owner/words"), import("@/lib/owner/cash"), import("@/lib/owner/cash-out"), import("@/lib/pay/server"), import("@/lib/pay/wallets")]);
+  await prepare();
+  return keepOffline("/owner");
+}
 type Tools = Awaited<ReturnType<typeof openTill>>;
 
 export function OwnerApp() {
@@ -57,6 +64,7 @@ export function OwnerApp() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(0);
+  const [offer, setOffer] = useState<Offer>(null), home = useRef<ReturnType<typeof watchOffer> | null>(null);
   const kept = useRef<Shop | null>(null), tools = useRef<Tools | null>(null), asked = useRef<readonly [number, number]>([1, 7]);
 
   /** Written down first. A counter that isn't saved must never be handed out: its money could not be found again. */
@@ -68,6 +76,13 @@ export function OwnerApp() {
     tick();
     const timer = setInterval(tick, 5000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const watch = (home.current = watchOffer("/owner", setOffer));
+    // After the shop itself is up. Nobody waits for this.
+    const timer = setTimeout(() => void keepWhole().catch(() => false), 3000);
+    return () => { watch.stop(); clearTimeout(timer); };
   }, []);
 
   // The takings belong to the secret: naming a counter or backing up must not start them again.
@@ -148,6 +163,7 @@ export function OwnerApp() {
       case "payments": case "who": return go({ at: action.do });
       case "counter": return go({ at: "counter", number: action.number });
       case "ask-replace": return go({ at: "replace", number: action.number });
+      case "home-screen": return offer === "ask" ? home.current?.ask() : go({ at: "home-screen" });
       case "look": return tools.current?.till.look();
       case "reload": return location.reload();
       case "make": {
@@ -193,6 +209,6 @@ export function OwnerApp() {
   };
   const act = (action: Action) => { if (busy) return; setBusy(true); run(action).catch(() => setFailed(true)).finally(() => setBusy(false)); };
 
-  const page: Page = { shop, place, till, cash, typed, wrong, words, wallets: wallets.map(({ id, name }) => ({ id, name })), failed, busy };
+  const page: Page = { shop, place, till, cash, typed, wrong, words, wallets: wallets.map(({ id, name }) => ({ id, name })), failed, busy, offer };
   return <OwnerScreen view={viewOf(page, now)} code={link} typed={typed} onType={(text) => { setTyped(text); setWrong(null); }} onAction={act} />;
 }

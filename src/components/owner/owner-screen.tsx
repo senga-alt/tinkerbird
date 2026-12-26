@@ -74,7 +74,7 @@ function Entry({ field, value, wrong, onType }: { field: Field; value: string; w
 }
 
 const MARKS = {
-  plus: "M12 5v14M5 12h14", stop: "M12 5v9M12 18.6v.1", hidden: "M5 19L19 5",
+  plus: "M12 5v14M5 12h14", home: "M12 4v11M7 10.5l5 5 5-5M5 20h14", stop: "M12 5v9M12 18.6v.1", hidden: "M5 19L19 5",
   who: "M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6M12 11.9v.2",
 };
 

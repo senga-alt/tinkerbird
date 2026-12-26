@@ -30,6 +30,8 @@ export type Snapshot = {
   pulse: boolean;
   /** AnomaPay has switched its contract off, so no payment can arrive. */
   paused: boolean;
+  /** The phone itself says it has no internet. */
+  offline: boolean;
   /** When staff last asked it to try again. */
   triedAt: number | null;
   /** When the counter stopped hearing. Null while it can hear. */
@@ -58,7 +60,7 @@ type Voice = {
 export type Session = ReturnType<typeof createSession>;
 
 /** One counter at work: it listens, writes down, speaks, and keeps what the screen needs to know. */
-export function createSession({ name, key, address, book, voice, hear, beat, shut = async () => false, now = Date.now }: {
+export function createSession({ name, key, address, book, voice, hear, beat, shut = async () => false, online = () => true, now = Date.now }: {
   name: string;
   key: ListeningKey;
   /** The counter's pay address, as text. It is part of every sale's secret tag. */
@@ -68,10 +70,11 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
   hear: typeof listen;
   beat: () => Promise<boolean>;
   shut?: () => Promise<boolean>;
+  online?: () => boolean;
   now?: () => number;
 }) {
   let state: Snapshot = {
-    counter: name, ears: { feeds: [], caughtUp: false }, pulse: false, paused: false, triedAt: null, deafSince: now(), heardOnce: false, missed: null,
+    counter: name, ears: { feeds: [], caughtUp: false }, pulse: false, paused: false, offline: !online(), triedAt: null, deafSince: now(), heardOnce: false, missed: null,
     sound: "off", sales: [], payments: [], saleId: null, checking: [], notices: [], broken: null,
   };
   const watchers = new Set<() => void>();
@@ -175,10 +178,10 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
       if (started && slept > NAP_MS) void run();
     },
     /** The phone lost its internet. Sockets can take a while to notice, so they are dropped and opened again. */
-    offline: () => { if (started) void run(); },
-    online: () => { if (started) void run(); },
+    offline: () => { set({ offline: true }); if (started) void run(); },
+    online: () => { set({ offline: false }); if (started) void run(); },
     /** Staff asked. The screen shows that it is trying, even when nothing comes of it. */
-    retry: () => { set({ triedAt: now() }); if (started) void run(); },
+    retry: () => { set({ triedAt: now(), offline: !online() }); if (started) void run(); },
 
     /** Must be called from a tap, or the phone stays silent. */
     async turnSoundOn() {

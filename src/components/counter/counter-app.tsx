@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session, Snapshot } from "@/lib/counter/session";
-import { BAD_PAIRING, ELSEWHERE, failed, STARTING, taken, UNPAIRED, viewOf, type Action, type View } from "@/lib/counter/view";
+import { BAD_PAIRING, BAD_PASTE, ELSEWHERE, failed, STARTING, taken, UNPAIRED, UNPAIRED_APP, viewOf, type Action, type View } from "@/lib/counter/view";
+import { isApp, isApple, keepOffline, watchOffer, type Offer } from "@/lib/home-screen";
 import { press, typed } from "@/lib/money";
 import { CounterScreen } from "./counter-screen";
 
@@ -20,6 +21,7 @@ function useCounter() {
   const [session, setSession] = useState<Session | null>(null);
   const [level, setLevel] = useState<() => number>(() => () => 0);
   /** Answers "keep this counter or replace it?" while that is on screen. */
+  const [link, setLink] = useState<string | null>(null);
   const [choose, setChoose] = useState<((replace: boolean) => void) | null>(null);
 
   useEffect(() => {
@@ -32,10 +34,12 @@ function useCounter() {
     const run = async () => {
       if (over) return;
       setBefore(STARTING);
-      const { boot, keep, pairing } = await import("@/lib/counter/boot");
+      const { boot, keep, linkOf, pairing } = await import("@/lib/counter/boot");
       const found = await pairing(location.hash);
       if (over) return;
-      if (found.kind === "none") return setBefore(UNPAIRED);
+      // By now everything this page is made of has been loaded.
+      void keepOffline("/counter").catch(() => false);
+      if (found.kind === "none") return setBefore(isApple() && isApp() ? UNPAIRED_APP : UNPAIRED);
       if (found.kind === "bad") return setBefore(BAD_PAIRING);
       let paired = found.kind === "paired" ? found.pairing : found.kept;
       if (found.kind === "taken") {
@@ -46,6 +50,7 @@ function useCounter() {
         setBefore(STARTING);
         if (replace) keep((paired = found.fresh));
       }
+      setLink(linkOf(paired));
       const counter = await boot(paired);
       if (over) return counter.close();
       close = counter.close;
@@ -94,7 +99,7 @@ function useCounter() {
   }, [session]);
 
   const look = useCallback(() => setLive((was) => was && { ...was, at: Date.now() }), []);
-  return { before, live, session, look, level, choose };
+  return { before, live, session, look, level, choose, link, setBefore };
 }
 
 export function CounterApp() {
@@ -102,12 +107,21 @@ export function CounterApp() {
 }
 
 /** One running session on screen: what staff type and press goes in, what it knows comes out. */
-export function CounterBoard({ before, live, session, look, level, choose = null }: Omit<ReturnType<typeof useCounter>, "choose"> & { choose?: ((replace: boolean) => void) | null }) {
+type Board = Pick<ReturnType<typeof useCounter>, "before" | "live" | "session" | "look" | "level"> & Partial<ReturnType<typeof useCounter>>;
+export function CounterBoard({ before, live, session, look, level, choose = null, link = null, setBefore }: Board) {
   const [typing, setTyping] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const starting = useRef(false);
+  const [offer, setOffer] = useState<Offer>(null);
+  const [showing, setShowing] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const starting = useRef(false), home = useRef<ReturnType<typeof watchOffer> | null>(null);
 
-  const view = live ? viewOf(live.snapshot, { typing, asking }, live.at) : before;
+  useEffect(() => {
+    const watch = (home.current = watchOffer("/counter", setOffer));
+    return watch.stop;
+  }, []);
+
+  const view = live ? viewOf(live.snapshot, { typing, asking, offer, showing, copied }, live.at) : before;
   const { state, until } = view;
   const at = live?.at;
 
@@ -121,12 +135,28 @@ export function CounterBoard({ before, live, session, look, level, choose = null
   const act = useCallback(async (action: Action) => {
     if (action.do === "retry" && (!session || session.getSnapshot().broken)) return location.reload();
     if (action.do === "keep-counter" || action.do === "replace-counter") return choose?.(action.do === "replace-counter");
+    if (action.do === "paste-link") {
+      const text = await navigator.clipboard.readText().catch(() => null);
+      if (text === null) return;
+      const code = text.trim().split("/counter#")[1];
+      if (!code) return setBefore?.(BAD_PASTE);
+      // The page starts again with it, exactly as if the camera had opened the link.
+      location.hash = code;
+      return;
+    }
     if (!session) return;
     setAsking(action.do === "ask-cancel");
     switch (action.do) {
       // The sale on screen goes back to the list, where it keeps waiting.
       case "new-sale": session.showSale(null); return setTyping("");
       case "back": return setTyping(null);
+      case "home":
+        if (offer === "ask") return void home.current?.ask();
+        // An iPhone saves the address as it is now. With the pairing in it, the app opens as this counter.
+        if (link) history.replaceState(history.state, "", link);
+        return setShowing(true);
+      case "home-done": history.replaceState(history.state, "", location.pathname); setCopied(false); return setShowing(false);
+      case "copy-link": return void navigator.clipboard.writeText(link ?? "").then(() => setCopied(true), () => {});
       case "start-sale": {
         const due = typed(typing ?? "");
         if (due === null || starting.current) return;
@@ -144,7 +174,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
       case "screen-only": return session.screenOnly();
       case "retry": return session.retry();
     }
-  }, [session, typing, choose]);
+  }, [session, typing, choose, offer, link, setBefore]);
 
   // Back on a phone goes back to the list, instead of closing the counter.
   const away = typing !== null || Boolean(live?.snapshot.saleId);

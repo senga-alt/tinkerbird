@@ -1,5 +1,6 @@
 import type { Hex } from "viem";
 import { money, MOST, owed, tooMuch, typed } from "../money";
+import type { Offer } from "../home-screen";
 import type { Sign } from "../studs/raster";
 import { isOpen, newest, paidSoFar, type Snapshot } from "./session";
 
@@ -13,13 +14,13 @@ const TRY_MS = 4000;
 export type State =
   | "connecting" | "ready" | "entry" | "waiting" | "checking" | "stuck" | "cancelling" | "timed-out"
   | "heard" | "earlier" | "matched" | "short" | "extra" | "late" | "loose"
-  | "deaf" | "missed" | "sound-off" | "broken" | "unpaired" | "taken" | "elsewhere";
+  | "deaf" | "missed" | "sound-off" | "broken" | "unpaired" | "taken" | "elsewhere" | "home";
 
 /** Asleep: not running yet. Checking: something is arriving, not paid. Paid: final. Stop: read before you hand over. Deaf: can't hear. */
 export type Ground = "asleep" | "listening" | "checking" | "paid" | "stop" | "deaf";
 
 export type Action =
-  | { do: "new-sale" | "back" | "start-sale" | "sound-on" | "screen-only" | "clear-missed" | "retry" | "keep-counter" | "replace-counter" | "ask-cancel" | "keep" }
+  | { do: "new-sale" | "back" | "start-sale" | "sound-on" | "screen-only" | "clear-missed" | "retry" | "keep-counter" | "replace-counter" | "ask-cancel" | "keep" | "home" | "home-done" | "copy-link" | "paste-link" }
   | { do: "cancel" | "show"; sale: string }
   | { do: "clear" | "accept-late"; tag: Hex }
   | { do: "match"; tag: Hex; sale: string };
@@ -59,7 +60,11 @@ export type View = {
 };
 
 /** What the screen adds on its own: whether staff are typing, and what they have typed. */
-export type Local = { typing: string | null; asking: boolean };
+export type Local = {
+  typing: string | null; asking: boolean;
+  /** Whether this page can go on the home screen, and whether staff are being shown how. */
+  offer?: Offer; showing?: boolean; copied?: boolean;
+};
 
 const clock = (at: number) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 export const ago = (ms: number) => {
@@ -125,14 +130,20 @@ export function viewOf(s: Snapshot, local: Local, now: number): View {
   }
 
   if (s.deafSince !== null) {
-    if (!s.heardOnce && now - s.deafSince < 20_000) return { ...base, state: "connecting", ground: "asleep", status: "Starting", headline: "Getting ready to listen.", message: "Not listening yet. This takes a few seconds.", until: s.deafSince + 20_000 };
+    if (!s.heardOnce && !s.offline && now - s.deafSince < 20_000) return { ...base, state: "connecting", ground: "asleep", status: "Starting", headline: "Getting ready to listen.", message: "Not listening yet. This takes a few seconds.", until: s.deafSince + 20_000 };
     const trying = s.triedAt !== null && now - s.triedAt >= 0 && now - s.triedAt < TRY_MS;
     const again: Button = { label: trying ? "Trying…" : "Try again", action: { do: "retry" }, main: true, off: trying };
     const until = trying ? s.triedAt! + TRY_MS : null;
     if (s.paused) return { ...base, state: "deaf", ground: "deaf", sign: "stop", status: `Since ${clock(s.deafSince)}`, headline: "AnomaPay is switched off.", message: "No payment can arrive until it’s back. Take another kind of payment.", buttons: [again], until };
-    return { ...base, state: "deaf", ground: "deaf", sign: "rings-off", status: `Since ${clock(s.deafSince)}`, headline: "I can’t hear right now.", message: "Silence means nothing until I’m back. Check the owner’s phone before you hand anything over.", buttons: [again], until };
+    return { ...base, state: "deaf", ground: "deaf", sign: "rings-off", status: `Since ${clock(s.deafSince)}`, headline: "I can’t hear right now.", message: `${s.offline ? "This phone has no internet." : "Silence means nothing until I’m back."} Check the owner’s phone before you hand anything over.`, buttons: [again], until };
   }
   if (s.missed) return { ...base, state: "missed", ground: "stop", sign: "gap", status: "Was offline", headline: "I may have missed some.", message: `I couldn’t check from ${clock(s.missed.from)} to ${clock(s.missed.to)}.`, detail: "Ask the owner’s phone about payments in that time.", buttons: [{ label: "I’ve checked", action: { do: "clear-missed" }, main: true }] };
+
+  if (local.showing) return {
+    ...base, state: "home", ground: "listening", sign: "share", status: "Listening", headline: "Put me on the home screen.", message: "Tap Share, or ••• and then Share. Choose Add to Home Screen, open me from there, and close this page.",
+    detail: local.copied ? "Copied. If I open without this counter, tap Paste link there." : "If I open without this counter, come back and copy its link.",
+    buttons: [{ label: local.copied ? "Copied" : "Copy link", action: { do: "copy-link" }, off: local.copied }, { label: "Done", action: { do: "home-done" }, main: true }],
+  };
 
   const sale = s.sales.find((x) => x.id === s.saleId);
   if (sale && local.typing === null) {
@@ -170,7 +181,9 @@ export function viewOf(s: Snapshot, local: Local, now: number): View {
     const of = s.sales.find((x) => x.id === p.saleId);
     return { id: p.tag, label: of ? title(of.word) : "No word", amount: money(p.amount), note: p.byHand ? `Heard ${clock(p.at)}, matched by hand` : `Heard ${clock(p.at)}`, word: of?.paidAt ? of.word : null };
   });
-  return { ...base, state: "ready", ground: "listening", status: "Listening", headline: "Ready.", message: open.length > 0 ? `${open.length === 1 ? "1 sale" : `${open.length} sales`} not paid yet.` : past.length > 0 ? "" : "Payments I hear will show here.", stage: "list", rows: [...open, ...past.slice(0, PAST)], buttons: [{ label: "New sale", action: { do: "new-sale" }, main: true }] };
+  return { ...base, state: "ready", ground: "listening", status: "Listening", headline: "Ready.", message: open.length > 0 ? `${open.length === 1 ? "1 sale" : `${open.length} sales`} not paid yet.` : past.length > 0 ? "" : "Payments I hear will show here.", stage: "list", rows: [...open, ...past.slice(0, PAST)],
+    // Only while setting up. Once it has work to do, the counter doesn't ask for anything.
+    buttons: [...(local.offer && open.length + past.length === 0 ? [{ label: "Home screen", action: { do: "home" } } satisfies Button] : []), { label: "New sale", action: { do: "new-sale" }, main: true }] };
 }
 
 /** Screens for before the counter is running. */
@@ -178,6 +191,9 @@ const still = { amount: null, word: null, stage: "none", sign: null, saleId: nul
 export const STARTING: View = { ...still, state: "connecting", ground: "asleep", status: "Starting", headline: "Getting ready to listen.", message: "Not listening yet. This takes a few seconds." };
 export const UNPAIRED: View = { ...still, state: "unpaired", ground: "asleep", sign: "scan", status: "Not set up", headline: "Set up this counter.", message: "On the owner’s phone, add a counter. Then scan its code with this phone’s camera." };
 export const BAD_PAIRING: View = { ...UNPAIRED, headline: "That code didn’t work.", message: "Show the code again on the owner’s phone, then scan it with this phone’s camera." };
+/** The same on an iPhone's home screen, which shares nothing with Safari. The camera opens Safari, so the link has to be carried over. */
+export const UNPAIRED_APP: View = { ...UNPAIRED, message: "Scan the owner’s code with this phone’s camera. On the page that opens, tap Home screen, then Copy link. Then come back here.", buttons: [{ label: "Paste link", action: { do: "paste-link" }, main: true }] };
+export const BAD_PASTE: View = { ...UNPAIRED_APP, headline: "That isn’t a counter’s link." };
 /** A link can be opened by anybody who gets hold of this phone, so it never replaces the shop's counter by itself. */
 export const taken = (kept: string, fresh: string): View => ({
   ...still, state: "taken", ground: "stop", sign: "scan", status: "Wait", headline: `This phone is already ${kept}.`,

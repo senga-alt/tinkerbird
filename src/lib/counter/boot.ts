@@ -11,6 +11,8 @@ const PAIRED = "tinkerbird.counter";
 export type Paired = { kind: "paired"; pairing: Pairing } | { kind: "none" } | { kind: "bad" } | { kind: "taken"; kept: Pairing; fresh: Pairing };
 
 const read = (code: string): Pairing | null => { try { return decodePairing(code); } catch { return null; } };
+/** The link that made this phone a counter. It holds the listening key. */
+export const linkOf = (pairing: Pairing) => `${location.origin}/counter#${encodePairing(pairing)}`;
 export const keep = (pairing: Pairing) => localStorage.setItem(PAIRED, encodePairing(pairing));
 
 /**
@@ -44,6 +46,6 @@ export async function boot({ name, key }: Pairing) {
   void navigator.storage?.persist?.().catch(() => false);
   const voice = new VoicePlayer();
   voice.warm();
-  const session = createSession({ name, key, address, book, voice, hear: listen, beat: createPulse(), shut: isPaused });
+  const session = createSession({ name, key, address, book, voice, hear: listen, beat: createPulse(), shut: isPaused, online: () => navigator.onLine });
   return { session, level: () => voice.level(), close: () => { session.stop(); book.close(); } };
 }

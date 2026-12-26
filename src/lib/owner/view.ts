@@ -1,4 +1,5 @@
 import { money } from "../money";
+import type { Offer } from "../home-screen";
 import type { Sign } from "../studs/raster";
 import type { CashState, CashWhy } from "./cash";
 import { MOST_COINS, pickCoins, sum } from "./cash-out";
@@ -8,18 +9,18 @@ import { NAME_LENGTH, type Counter } from "./shop";
 import type { TillState } from "./till";
 
 export type Action =
-  | { do: "start" | "restore" | "home" | "add" | "payments" | "who" | "words" | "written" | "make" | "open-shop" | "open-here" | "cash" | "price" | "go" | "reload" | "look" }
+  | { do: "start" | "restore" | "home" | "add" | "payments" | "who" | "words" | "written" | "make" | "open-shop" | "open-here" | "cash" | "price" | "go" | "reload" | "look" | "home-screen" }
   | { do: "counter" | "ask-replace" | "replace"; number: number }
   | { do: "pick"; word: string }
   | { do: "wallet"; id: string }
   | { do: "link"; to: string };
 export type Button = { label: string; action: Action; main?: boolean; off?: boolean };
-export type Row = { id: string; label: string; note: string; amount?: string; /** An object lies in the row's hollow. */ word?: string | null; /** Draws the row's own sign instead of a hollow. */ mark?: "plus" | "stop" | "who" | "hidden"; action?: Action };
+export type Row = { id: string; label: string; note: string; amount?: string; /** An object lies in the row's hollow. */ word?: string | null; /** Draws the row's own sign instead of a hollow. */ mark?: "plus" | "stop" | "who" | "hidden" | "home"; action?: Action };
 export type Field = { kind: "name" | "address" | "words"; label: string; hint: string; max?: number };
 
 /** Where the owner is. Everything else on screen follows from what the phone knows. */
 export type Place =
-  | { at: "home" | "add" | "payments" | "who" | "words" | "restore" | "cash" }
+  | { at: "home" | "add" | "payments" | "who" | "words" | "restore" | "cash" | "home-screen" }
   | { at: "code" | "counter" | "replace"; number: number }
   | { at: "check"; nth: number; choices: string[]; missed: string | null };
 
@@ -33,6 +34,8 @@ export type Page = {
   words: string[] | null;
   wallets: { id: string; name: string }[];
   failed: boolean; busy: boolean;
+  /** Whether this page can go on the home screen. */
+  offer?: Offer;
 };
 
 /** One coin on the tray. It keeps its id from landing to leaving, so it is always the same object on screen. */
@@ -103,7 +106,7 @@ export function viewOf(page: Page, now: number): View {
     ...none, key: "add", status: shop ? "New counter" : "New shop", sign: "stall", headline: "Name this counter.", message: "Customers see the name when they pay.", field: { kind: "name", label: "Counter’s name", hint: "Front counter", max: NAME_LENGTH },
     buttons: [back, { label: "Make its code", action: { do: "make" }, main: true, off: page.busy }],
   };
-  if (!shop) return { ...none, key: "start", status: "Not set up", ground: "asleep", sign: "stall", headline: "Open your shop.", message: "This phone keeps your takings, privately, in AnomaPay. The phones on your counters can only listen.", buttons: [{ label: "Restore", action: { do: "restore" } }, { label: "Start", action: { do: "start" }, main: true }] };
+  if (!shop) return { ...none, key: "start", status: "Not set up", ground: "asleep", sign: "stall", headline: "Open your shop.", message: "This phone keeps your takings, privately, in AnomaPay. The phones on your counters can only listen.", ...(page.offer === "steps" && { detail: "On an iPhone, tap Share, then Add to Home Screen, and start from there." }), buttons: [{ label: "Restore", action: { do: "restore" } }, { label: "Start", action: { do: "start" }, main: true }] };
 
   const live = shop.counters.filter((c) => c.cut === null);
   const nameOf = (number: number) => shop.counters.find((c) => c.number === number)?.name ?? `Counter ${number}`;
@@ -144,6 +147,11 @@ export function viewOf(page: Page, now: number): View {
   }
   if (place.at === "words") return { ...none, key: "words", status: "Back up", headline: "Write these down.", message: "They open your shop on another phone. Anyone who reads them can take your money.", words: page.words, buttons: [{ label: "Later", action: { do: "home" } }, { label: "Written down", action: { do: "written" }, main: true }] };
   if (place.at === "check") return { ...none, key: `check-${place.nth}`, status: "Back up", amount: String(place.nth), count: true, headline: `Which is word ${place.nth}?`, message: place.missed ? "" : "Look at your paper.", wrong: place.missed ? `Not “${place.missed}”. Look at your paper again.` : null, picks: place.choices.map((word) => ({ label: word, action: { do: "pick", word } })), buttons: [{ label: "Show the words", action: { do: "words" } }] };
+  if (place.at === "home-screen") return {
+    ...none, key: "home-screen", status: "Home screen", sign: "share", headline: "Put it on your home screen.", message: "Tap Share, or ••• and then Share. Choose Add to Home Screen.",
+    detail: shop.safe ? "Your iPhone starts that one empty. Open it, tap Restore, and type your 12 words." : "Your iPhone starts that one empty, so write down your 12 words first.",
+    buttons: shop.safe ? [{ label: "Done", action: { do: "home" }, main: true }] : [back, { label: "See the words", action: { do: "words" }, main: true }],
+  };
   if (place.at === "who") {
     const paid = till.takings.find((one) => one.word)?.word ?? "lemon";
     return { ...none, key: "who", status: "Privacy", headline: "Who sees a payment?", message: "", detail: "BNB Chain is public. AnomaPay hides which shop was paid.", tray: [{ id: "one", word: paid }], aside: true, rows: who(paid), buttons: [back] };
@@ -163,6 +171,7 @@ export function viewOf(page: Page, now: number): View {
       return { id: `c${c.number}`, label: c.name, note: all.length ? `Last paid ${when(all[0].at, now)}` : "Nothing paid yet", amount: money(sum(mine)), word: all[0]?.word ?? null, action: { do: "counter", number: c.number } };
     }),
     { id: "add", label: "Add a counter", note: "Give a spare phone its own code.", mark: "plus", action: { do: "add" } },
+    ...(page.offer ? [{ id: "home-screen", label: "Put it on your home screen", note: "Opens like an app, even offline.", mark: "home", action: { do: "home-screen" } } satisfies Row] : []),
     { id: "who", label: "Who sees a payment?", note: "The public can’t tell it’s your shop.", mark: "who", action: { do: "who" } },
   ];
   return {

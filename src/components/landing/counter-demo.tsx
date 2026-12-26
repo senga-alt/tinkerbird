@@ -6,6 +6,7 @@ import base from "@/components/counter/counter.module.css";
 import { Layer } from "@/components/counter/layer";
 import { Studs } from "@/components/studs/studs";
 import type { Payment, Step } from "@/lib/demo/payment";
+import { watchOffer } from "@/lib/home-screen";
 import { money } from "@/lib/money";
 import { FALL_MS, type Mood } from "@/lib/studs/field";
 import { VoicePlayer } from "@/lib/voice/player";
@@ -83,6 +84,8 @@ export function CounterDemo() {
     } finally { clearTimeout(slow); }
   };
 
+  // From here the home screen gets the owner's page. An offer made now is kept for that page.
+  useEffect(() => watchOffer("/owner").stop, []);
   // The kit is large. It is fetched once the page is quiet, so the first tap doesn't wait for it.
   useEffect(() => {
     const load = () => { void kit(); for (const clip of ["call", "en/5-cents", "en/ukulele"]) void fetch(`/voice/${clip}.m4a`).catch(() => {}); };

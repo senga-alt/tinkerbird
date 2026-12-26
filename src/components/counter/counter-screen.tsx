@@ -15,7 +15,7 @@ const SETTLE_MS = 700;
 const DOUBLE_MS = 350;
 
 /** The surface only moves by itself while the counter is really listening or checking. */
-const MOODS: Partial<Record<State, Mood>> = { connecting: "starting", ready: "listening", waiting: "listening", cancelling: "listening", checking: "checking", stuck: "checking" };
+const MOODS: Partial<Record<State, Mood>> = { connecting: "starting", ready: "listening", waiting: "listening", cancelling: "listening", home: "listening", checking: "checking", stuck: "checking" };
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "back"] as const;
 
 /** Rough width of a figure in ems, so the largest size that fits can be worked out in CSS. */

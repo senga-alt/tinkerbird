@@ -1,7 +1,7 @@
 import type { Box, StudField } from "./field";
 
 /** Large raised signs, so a screen with no picture can still be told apart from across a shop. */
-export type Sign = "speaker" | "speaker-off" | "rings-off" | "question" | "clock" | "twice" | "part" | "gap" | "scan" | "tabs" | "stop" | "stall";
+export type Sign = "speaker" | "speaker-off" | "rings-off" | "question" | "clock" | "twice" | "part" | "gap" | "scan" | "tabs" | "stop" | "stall" | "share";
 
 export type Figure = { text: string; box: Box; family: string; weight: string };
 
@@ -50,6 +50,11 @@ const SIGNS: Record<Sign, (c: Pen, part: number) => void> = {
     for (let i = 0; i < 4; i += 1) { c.beginPath(); c.arc(17 + i * 22, 38, 11, 0, Math.PI); c.fill(); }
     c.save(); c.globalCompositeOperation = "destination-out"; c.lineWidth = 4.5; for (const [a, b] of [[36, 28], [50, 50], [64, 72]] as const) line(c, [a, 8], [b, 50]); c.restore();
     c.lineWidth = 7; line(c, [14, 54], [14, 92]); line(c, [86, 54], [86, 92]); c.fillRect(10, 68, 80, 8);
+  },
+  // The iPhone's own Share button, so people know what to look for.
+  share: (c) => {
+    c.lineWidth = 9; line(c, [36, 40], [22, 40], [22, 90], [78, 90], [78, 40], [64, 40]);
+    line(c, [50, 64], [50, 12]); line(c, [33, 28], [50, 11], [67, 28]);
   },
   stop: (c) => { c.lineWidth = 14; line(c, [50, 14], [50, 62]); c.beginPath(); c.arc(50, 86, 8.5, 0, 7); c.fill(); },
 };

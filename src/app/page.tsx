@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Closing } from "@/components/landing/closing";
 import { CounterDemo } from "@/components/landing/counter-demo";
@@ -14,6 +15,9 @@ const STORY = [
   { shot: "tray", time: "26.6 s", title: "It’s on your tray", text: "Your own phone shows what every counter took, wherever you are.", alt: "The owner’s phone: 0.05 USDT, with the ukulele lying on the tray" },
   { shot: "cashed", time: "+15.5 s", title: "You cash out", text: "0.03625 USDT reached an ordinary wallet, after AnomaPay’s fee of 0.01375.", alt: "The owner’s phone: 0.03625 USDT, “Cashed out.”" },
 ];
+
+// From here the home screen gets the owner's app: it is the one people keep.
+export const metadata: Metadata = { appleWebApp: { capable: true, title: "Tinkerbird", statusBarStyle: "black-translucent" } };
 
 export default function Home() {
   return (
