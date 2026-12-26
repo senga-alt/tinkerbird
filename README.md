@@ -1,3 +1,5 @@
+<img src="src/app/icon.svg" width="72" alt="">
+
 # Tinkerbird
 
 **A spare phone says when your USDT has really landed. It can't spend it, and the chain can't say whose it is.**
