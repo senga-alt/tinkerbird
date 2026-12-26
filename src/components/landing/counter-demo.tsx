@@ -49,6 +49,9 @@ function Amount({ text, said = false }: { text: string; said?: boolean }) {
   return <p className={base.amount} aria-hidden={said || undefined} data-long={text.length > 5 || undefined} style={{ "--ems": ems(text) } as CSSProperties}><span data-stud="figure">{text}</span><small data-stud="clear">USDT</small></p>;
 }
 
+/** Why a counter has to be hard to fool. Read again on 26 December 2026. */
+const REPORT = "https://www.gncrypto.news/news/counterfeit-usdt-tokens-defraud-venezuelan-merchants";
+
 /** What the page shows by itself before anybody presses: the same payment, landing once, without a sound. */
 const REPLAY = { word: "ukulele", parts: ["near", "landed", "object"] as Part[], afterMs: 1300 };
 
@@ -194,7 +197,7 @@ function Fool({ real }: { real: () => Promise<Payment> }) {
       <div className={`${base.stage} ${css.hand}`} data-stud="hub">{now && <Slip key={now.trick} trick={now.trick} refused={now.why !== null && !now.failed} />}</div>
       <div className={base.words} data-stud="clear" aria-live="polite">
         <h2 className={`${base.headline} ${css.claim}`}>{!now ? "Try to fool it." : !done ? "Listening…" : now.failed ? "I couldn’t check." : all ? "Not a sound." : "Nothing landed."}</h2>
-        <p className={base.message}>{done ?? (now ? "Has anything really arrived?" : "A customer says they’ve paid 500 USDT. Your staff has a queue and a few seconds.")}</p>
+        <p className={base.message}>{done ?? (now ? "Has anything really arrived?" : <>Shops in Venezuela have <a href={REPORT} target="_blank" rel="noreferrer">handed over goods for fake USDT</a>. Now a customer says they’ve paid you 500.</>)}</p>
       </div>
       <div className={css.tricks} data-stud="clear">
         {TRICKS.map(({ id, label }) => (
