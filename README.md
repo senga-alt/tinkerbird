@@ -4,7 +4,7 @@
 
 **A spare phone says when your USDT has really landed. It can't spend it, and the chain can't say whose it is.**
 
-[Try it](https://tinkerbird.vercel.app): one tap plays a real payment again, then you can try to fool the counter. You don't need a wallet.
+[Try it](https://tinkerbird.vercel.app): one tap plays a real payment again, then you can try to fool the counter. Or [run a practice sale](https://tinkerbird.vercel.app/try) on one phone. You don't need a wallet for either.
 
 ## The problem
 
@@ -24,12 +24,13 @@ A shop that takes USDT has to know when a customer has really paid. Staff can lo
 | [`/owner`](https://tinkerbird.vercel.app/owner) | The owner. Holds the only key that can spend |
 | [`/counter`](https://tinkerbird.vercel.app/counter) | The spare phone. Holds one key, which can only listen |
 | [`/pay`](https://tinkerbird.vercel.app/pay) | The customer, by scanning the counter's code |
+| [`/try`](https://tinkerbird.vercel.app/try) | Anyone, on one device. The counter's own screens and rules with a pretend payment, always labelled as practice |
 
 ## How AnomaPay makes it possible
 
 AnomaPay keeps the key that opens a payment apart from the key that spends it. Each counter gets its own address and only its own listening key ([`src/lib/shop/keys.ts`](src/lib/shop/keys.ts)).
 
-A counter turns green only when all of these are true:
+A real counter turns green only when all of these are true:
 
 - **The payment is genuine.** Everything inside it is compared with what the chain committed to: contract, token, amount and address ([`coin.ts`](src/lib/counter/coin.ts)).
 - **It belongs to this sale.** The sale's secret travels inside the locked payment, so an old one, or one for the same amount, doesn't match ([`sale.ts`](src/lib/counter/sale.ts)).

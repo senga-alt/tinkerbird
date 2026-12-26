@@ -7,6 +7,7 @@ A shop's staff open a sale on a spare phone. The customer scans its code and pay
 - `/` plays one real payment again: the browser fetches it from BNB Chain, opens it and checks it. Then it offers three ways to try to fool the counter.
 - `/owner` is the owner's phone: make a shop, give counters their codes, see takings, back up with 12 words, cash out.
 - `/counter` is the spare phone. `/pay` is the customer's page.
+- `/try` is a practice sale on one device: the counter's own screens and rules with a pretend payment. No real money moves there.
 
 ## Proof
 
