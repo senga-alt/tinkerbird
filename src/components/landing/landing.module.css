@@ -2,7 +2,8 @@
    own surface and layout (counter.module.css). Only what the counter doesn't have is here. */
 
 .page { background: #0d1112; overflow-x: clip; }
-.page a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+/* The reset takes every underline away. In running text it is the only sign that something is a link. */
+.page p a { text-decoration: underline max(1px, 0.06em); text-underline-offset: 0.22em; }
 .page :is(a, button):focus-visible { outline: 3px solid var(--color-paper); outline-offset: 3px; }
 .surface.surface { --counter-height: max(100svh, 640px); scroll-margin: 0; }
 /* The first screen fits a phone with the browser's bars showing, so its button is always in view. */
