@@ -75,12 +75,18 @@
 
 /* Wide: words on the left as on the counter, and what they are about on the right. */
 @container counter (min-width: 640px) and (min-aspect-ratio: 1/1) {
-  .shell.shell[data-owner="home"] main { grid-template-rows: auto auto minmax(0, 1fr) minmax(0, auto) auto; }
+  .shell.shell[data-owner="home"] main { grid-template-rows: auto minmax(min-content, 33cqh) 0 minmax(0, auto) auto minmax(0, 1fr); }
+  .shell.shell[data-owner="form"] main { grid-template-rows: auto minmax(min-content, 38cqh) 0 auto auto minmax(0, 1fr); }
   .shell[data-owner="list"] .tray { visibility: visible; }
   .shell .words > :is(.entry, .picks) { max-width: 540px; }
   .shell[data-beside] .words { position: static; }
   .shell[data-beside] .words > :is(.phrase, .picks) { position: absolute; top: 54%; left: calc(50% + 2cqw); translate: 0 -50%; width: min(48cqw - var(--pad), 620px); max-width: none; margin: 0; }
   .phrase li { padding-block: clamp(6px, 2cqh, 22px); font-size: clamp(1.1875rem, 2.1cqw, 1.875rem); }
+}
+@container counter (max-height: 720px) and (min-height: 481px) and (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  .shell.shell[data-owner="form"] main { grid-template-rows: auto minmax(min-content, 12cqh) 0 auto auto minmax(0, 1fr); }
+  .shell .words > .entry { min-height: 48px; margin-block: 6px 2px; }
+  .shell .picks { margin-block: 6px 2px; }
 }
 /* A phone on its side: the address and the wallet that knows it stand in one row. */
 @container counter (max-height: 480px) and (min-aspect-ratio: 1/1) {
