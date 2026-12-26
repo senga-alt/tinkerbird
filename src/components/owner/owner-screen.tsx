@@ -83,7 +83,7 @@ function Line({ row, onAction }: { row: Row; onAction: (action: Action, at: numb
   const inside = (
     <>
       {mark ? <span className={css.mark} data-mark={mark}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={MARKS[mark]} fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" /></svg></span>
-        : <span className={base.well} data-paid={row.word !== null || undefined}>{row.word && <Layer word={row.word} layer="object" />}</span>}
+        : <span className={base.well} data-paid={row.word !== null || undefined}>{row.word && <Layer word={row.word} layer="small" />}</span>}
       <span><b>{row.label}</b><small>{row.note}</small></span>
       {row.amount && <b className={base.rowAmount}>{row.amount}</b>}
     </>

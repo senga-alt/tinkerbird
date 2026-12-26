@@ -132,7 +132,7 @@
 .well { position: relative; width: 44px; height: 44px; border-radius: 50%; background: #0b0f10; box-shadow: inset 2px 3px 6px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.13); }
 .rows button .well:not([data-paid])::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 3px dotted var(--color-amber); }
 .well[data-paid] { background: var(--color-landed); }
-.well img { position: absolute; inset: -14%; width: 128%; height: 128%; max-width: none; translate: 9% 9%; filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 0.45)); }
+.well img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; translate: 7% 7%; filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 0.45)); }
 
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

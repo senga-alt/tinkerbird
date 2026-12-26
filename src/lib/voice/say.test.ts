@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Outcome, Sale } from "../counter/sale";
 import { announcement, pauseBetween, phrase } from "./say";
 import { LINES, SALE_WORDS, SOUNDS } from "./words";
+import { LAYERS, picture, type Layer } from "../pictures";
 
 /** "12.5" to USDT base units, without floating point. */
 function usdt(value: string): bigint {
@@ -89,7 +90,7 @@ describe("sale words", () => {
     expect(new Set(SALE_WORDS).size).toBe(SALE_WORDS.length);
     for (const word of SALE_WORDS) {
       expect(word.length, word).toBeLessThanOrEqual(9);
-      for (const layer of ["object", "landed", "near"]) expect(existsSync(`public/objects/${word}/${layer}.webp`), `${word} ${layer}`).toBe(true);
+      for (const layer of Object.keys(LAYERS) as Layer[]) expect(existsSync(`public${picture(word, layer).split("?")[0]}`), `${word} ${layer}`).toBe(true);
     }
   });
 

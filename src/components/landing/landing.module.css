@@ -91,7 +91,7 @@
     radial-gradient(circle at 60% 64%, rgb(0 0 0 / 0.6) 0 30%, transparent 46%) center / var(--stud) var(--stud),
     radial-gradient(circle at 50% 46%, #242d2f, #111719 78%); clip-path: circle(0% at 50% 50%); transition: clip-path 620ms cubic-bezier(0.3, 0.9, 0.3, 1); }
 .lock[data-open] > div { clip-path: circle(75% at 50% 50%); }
-.lock img { position: absolute; top: 50%; left: 50%; height: 118%; width: auto; max-width: none; translate: -50% -50%; }
+.lock img { position: absolute; top: 50%; left: 50%; height: 100%; width: auto; max-width: none; translate: -50% -50%; }
 .lockShade { filter: brightness(0); opacity: 0.7; }
 .learn { min-width: 0; }
 .says { font-size: clamp(1.75rem, 8.2vw, 2.75rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
@@ -144,7 +144,7 @@
   .lock { grid-area: 1 / 2 / 4 / 3; height: auto; min-height: 620px; margin-inline: 0; border-radius: 34px; }
   /* Large enough that what is locked always runs past the edge: it never looks like it has been read to the end. */
   .lock > p { inset: 30px 34px; font-size: 4.4cqmin; }
-  .lock img { height: min(100%, 46vw); }
+  .lock img { height: min(92%, 40vw); }
   .learn dl > div { grid-template-columns: 9.5rem minmax(0, 1fr); min-height: 52px; }
   .learn dt { font-size: 1.125rem; }
   .learn dd { font-size: 1.3125rem; }

@@ -1,4 +1,5 @@
 import { SALE_WORDS } from "./voice/words";
+import { LAYERS, picture, type Layer } from "./pictures";
 
 /** "ask": the browser can put this page on the home screen when asked. "steps": an iPhone, where only a person can. */
 export type Offer = "ask" | "steps" | null;
@@ -47,7 +48,7 @@ export function watchOffer(page: AppPage, tell: (offer: Offer) => void = () => {
 
 /** What a page has loaded so far. Everything it needs has our own address and a name that never changes. */
 const loaded = () => performance.getEntriesByType("resource").map(({ name }) => name).filter((name) => name.startsWith(`${location.origin}/_next/static/`));
-const pictures = SALE_WORDS.flatMap((word) => ["object", "landed", "near"].map((layer) => `/objects/${word.toLowerCase()}/${layer}.webp`));
+const pictures = SALE_WORDS.flatMap((word) => (Object.keys(LAYERS) as Layer[]).map((layer) => picture(word, layer)));
 
 /**
  * Keeps a whole copy of this page on the phone, so it opens with no internet. Call it once everything the page can need

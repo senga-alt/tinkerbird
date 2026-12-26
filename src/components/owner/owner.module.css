@@ -17,7 +17,7 @@
 .tray { position: absolute; inset: 0; pointer-events: none; }
 .thing {
   position: absolute; top: calc(50% + var(--y) * 1%); left: calc(50% + var(--x) * 1%);
-  height: calc(min(124cqh, 112cqw, 124%) * var(--size)); aspect-ratio: 1; translate: -50% -50%;
+  height: calc(min(112cqh, 98cqw, 110%) * var(--size)); aspect-ratio: 1; translate: -50% -50%;
   transition: top 420ms cubic-bezier(0.3, 0.9, 0.3, 1), left 420ms cubic-bezier(0.3, 0.9, 0.3, 1), height 420ms cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 .thing > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: transform 620ms cubic-bezier(0.3, 0.9, 0.3, 1), opacity 320ms ease-out; }

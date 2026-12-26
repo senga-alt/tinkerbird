@@ -39,7 +39,7 @@ function Rows({ rows, onAction }: { rows: Row[]; onAction: (action: Action, at: 
     {rows.map((row) => {
       const inside = (
         <>
-          <span className={css.well} data-paid={(row.word && !row.action) || undefined}>{row.word && !row.action && <Layer word={row.word} layer="object" />}</span>
+          <span className={css.well} data-paid={(row.word && !row.action) || undefined}>{row.word && !row.action && <Layer word={row.word} layer="small" />}</span>
           <span><b>{row.label}</b><small>{row.note}</small></span>
           <b className={css.rowAmount}>{row.amount}</b>
         </>
