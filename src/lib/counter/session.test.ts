@@ -51,6 +51,16 @@ describe("a sale from start to finish", () => {
     expect(view().state).toBe("ready");
   });
 
+  it("doesn't say what is open after a reload until the open sale is back on screen", async () => {
+    const sale = await sell(), again = open();
+    expect(session.getSnapshot().recalled).toBe(false);
+    const seen: (string | null)[] = [];
+    session.subscribe(() => { const s = session.getSnapshot(); if (s.recalled) seen.push(s.saleId); });
+    await again;
+    expect(seen.length).toBeGreaterThan(0);
+    expect(new Set(seen)).toEqual(new Set([sale.id]));
+  });
+
   it("has the words ready before the money lands", async () => {
     const sale = await sell();
     expect(prepared).toEqual([`call 2-dollars ${sale.word}`]);

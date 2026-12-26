@@ -5,7 +5,7 @@ import { cantStayOn, isApple } from "./home-screen";
 import { viewOf as ownerView, type Page } from "./owner/view";
 
 const NOW = 1_790_000_000_000;
-const counter: Snapshot = { counter: "Front counter", ears: { feeds: ["one"], caughtUp: true }, pulse: true, paused: false, place: "here", offline: false, triedAt: null, deafSince: null, heardOnce: true, missed: null, sound: "on", sales: [], payments: [], saleId: null, checking: [], notices: [], broken: null };
+const counter: Snapshot = { counter: "Front counter", ears: { feeds: ["one"], caughtUp: true }, pulse: true, paused: false, place: "here", offline: false, triedAt: null, deafSince: null, heardOnce: true, missed: null, sound: "on", sales: [], payments: [], saleId: null, recalled: true, checking: [], notices: [], broken: null };
 const idle = { typing: null, asking: false };
 const shop: Page = { shop: { counters: [{ number: 1, name: "Front counter", cut: null } as never], safe: false }, place: { at: "home" }, till: { takings: [], progress: 1, upTo: NOW, lost: false, gap: false }, cash: { at: "idle" }, typed: "", wrong: null, words: null, wallets: [], failed: false, busy: false };
 const labels = (view: { buttons: { label: string }[] }) => view.buttons.map((button) => button.label);

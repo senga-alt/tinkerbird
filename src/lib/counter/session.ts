@@ -49,6 +49,8 @@ export type Snapshot = {
   payments: Payment[];
   /** The sale on screen. */
   saleId: string | null;
+  /** False until the saved sales are read and the open one is back on screen. Until then, no sale doesn't mean none is open. */
+  recalled: boolean;
   checking: Checking[];
   /** Newest first. */
   notices: Notice[];
@@ -82,7 +84,7 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
 }) {
   let state: Snapshot = {
     counter: name, ears: { feeds: [], caughtUp: false }, pulse: false, paused: false, place: "here", offline: !online(), triedAt: null, deafSince: now(), heardOnce: false, missed: null,
-    sound: "off", sales: [], payments: [], saleId: null, checking: [], notices: [], broken: null,
+    sound: "off", sales: [], payments: [], saleId: null, recalled: false, checking: [], notices: [], broken: null,
   };
   const watchers = new Set<() => void>();
   const set = (change: Partial<Snapshot>) => {
@@ -119,7 +121,7 @@ export function createSession({ name, key, address, book, voice, hear, beat, shu
     if (started) return;
     started = true;
     await reload();
-    set({ saleId: newest(state.sales.filter((s) => isOpen(s, now())))[0]?.id ?? null });
+    set({ saleId: newest(state.sales.filter((s) => isOpen(s, now())))[0]?.id ?? null, recalled: true });
     await run();
   }
 

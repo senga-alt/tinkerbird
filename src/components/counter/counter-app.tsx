@@ -199,9 +199,10 @@ export function CounterBoard({ before, live, session, look, level, choose = null
   }, [session, typing, choose, offer, link, setBefore, stayOn, router]);
 
   // Back on a phone goes back to the list, instead of closing the counter.
-  const away = typing !== null || Boolean(live?.snapshot.saleId);
+  // After a reload the browser still remembers an open sale, so nothing moves until the saved sales are read.
+  const away = typing !== null || Boolean(live?.snapshot.saleId), recalled = Boolean(live?.snapshot.recalled);
   useEffect(() => {
-    if (!session) return;
+    if (!session || !recalled) return;
     const inside = Boolean((history.state as { away?: true } | null)?.away);
     if (away && !inside) history.pushState({ ...history.state, away: true }, "");
     else if (!away && inside) history.back();
@@ -213,7 +214,7 @@ export function CounterBoard({ before, live, session, look, level, choose = null
     };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
-  }, [away, session]);
+  }, [away, recalled, session]);
 
   const key = useCallback((pressed: string) => setTyping((was) => press(was ?? "", pressed)), []);
 
