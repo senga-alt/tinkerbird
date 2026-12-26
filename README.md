@@ -50,6 +50,7 @@ In an earlier test on a computer, two counters heard 22 of 22 real payments with
 - AnomaPay's server sees the payments it makes proofs for.
 - Cashing out shows the wallet and the amount. Right after a sale, someone could connect the two.
 - A voice can be faked by another phone. The counter's own screen decides.
+- Someone who copies a counter's code can hear that counter's payments. The counter notices only when the copy opens a sale of its own.
 - It hasn't been tested on a real phone, or with a wallet app a customer would use.
 - Payments from AnomaPay's own app don't carry the sale's secret. Staff match those by hand, and they never turn the screen green.
 
