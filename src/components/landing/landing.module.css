@@ -69,61 +69,49 @@
 @container hand (max-height: 180px) { .slip small:last-of-type { display: none; } .slip i { position: absolute; top: 0.7em; left: 0.7em; } }
 
 /* Reading sections share one measure and one margin with the surfaces above and below them. */
-.who, .story, .plain, .foot { --pad: clamp(16px, 5.6vw, 40px); padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
+.story, .plain, .foot { --pad: clamp(16px, 5.6vw, 40px); padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
 .page h2 { text-wrap: balance; }
-:is(.who, .story, .plain) h2 { font-size: clamp(2.375rem, 12vw, 3.75rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em; }
+:is(.story, .plain) h2 { font-size: clamp(2.375rem, 11.4vw, 3.75rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.03em; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Who sees what: the locked payment is a wall. Someone with a key sees through it. */
-.who { padding-block: clamp(56px, 12vw, 88px); display: grid; gap: 20px; }
-.viewers { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 33rem; }
-.viewers legend { margin-bottom: 12px; font-size: 1.125rem; font-weight: 500; color: var(--color-paper-quiet); }
-.viewers label { position: relative; }
-.viewers input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.viewers span { display: grid; place-items: center; min-height: 48px; padding: 0 17px; border-radius: 99px; font-size: 1.0625rem; font-weight: 600; background: var(--color-key); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 1px 2px 3px rgb(0 0 0 / 0.5); }
-.viewers input:checked + span { color: var(--color-ink); background: #f6ecd8; }
-.viewers input:focus-visible + span { outline: 3px solid var(--color-paper); outline-offset: 3px; }
-.lock { container: lock / size; position: relative; height: min(78vw, 400px); margin-inline: calc(-1 * var(--pad)); overflow: hidden; background: #0b0f10; box-shadow: inset 0 14px 30px -12px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.1); }
-.lock > p { position: absolute; inset: 14px var(--pad); overflow: hidden; font: 500 clamp(0.9375rem, 4vw, 1.25rem)/1.62 ui-monospace, Menlo, monospace; letter-spacing: 0.04em; overflow-wrap: anywhere; color: #808d8d; user-select: none; }
-/* Opened, it is the counter's surface again: the same studs under the same lamp, drawn once instead of live. */
-.lock > div {
-  --stud: 9px;
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at 42% 38%, #4c595b 0, #303b3d 20%, #1d2527 36%, transparent 42%) center / var(--stud) var(--stud),
-    radial-gradient(circle at 60% 64%, rgb(0 0 0 / 0.6) 0 30%, transparent 46%) center / var(--stud) var(--stud),
-    radial-gradient(circle at 50% 46%, #242d2f, #111719 78%); clip-path: circle(0% at 50% 50%); transition: clip-path 620ms cubic-bezier(0.3, 0.9, 0.3, 1); }
-.lock[data-open] > div { clip-path: circle(75% at 50% 50%); }
-.lock img { position: absolute; top: 50%; left: 50%; height: 100%; width: auto; max-width: none; translate: -50% -50%; }
-.lockShade { filter: brightness(0); opacity: 0.7; }
-.learn { min-width: 0; }
-.says { font-size: clamp(1.75rem, 8.2vw, 2.75rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
-.because { margin-top: 8px; font-size: clamp(1.125rem, 4.8vw, 1.375rem); line-height: 1.35; color: var(--color-paper-quiet); text-wrap: pretty; }
-.learn dl { margin-top: 18px; }
-.learn dl > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: baseline; gap: 12px; min-height: 48px; padding-block: 11px; border-top: 1px solid var(--color-divider); }
-.learn dt { font-size: 1.0625rem; color: var(--color-paper-quiet); }
-.learn dd { font-size: 1.1875rem; font-weight: 600; }
-.learn dd[data-locked] { overflow: hidden; font: 500 1rem ui-monospace, Menlo, monospace; letter-spacing: 0.04em; white-space: nowrap; color: #808d8d; }
-
-/* One payment on four real screens. */
-.story { padding-block: 24px clamp(56px, 12vw, 104px); }
-.story ol { display: flex; gap: 22px; margin: 26px calc(-1 * var(--pad)) 0; padding: 6px var(--pad) 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; }
-.story li { flex: 0 0 min(68vw, 290px); scroll-snap-align: start; }
-.story img { width: 100%; height: auto; border-radius: clamp(20px, 6vw, 30px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 0 7px #1a2022, 12px 24px 40px rgb(0 0 0 / 0.6); }
-.time { margin-bottom: 16px; font-size: 2.5rem; font-weight: 700; font-stretch: 85%; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
-.story h3 { margin-top: 26px; font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
-.story h3 + p { margin-top: 4px; font-size: 1.0625rem; line-height: 1.4; color: var(--color-paper-quiet); text-wrap: pretty; }
-.note { max-width: 62ch; margin-top: 16px; font-size: 1rem; line-height: 1.45; color: var(--color-paper-quiet); }
+/* One payment on four real screens, close enough to read the figure and see what landed. All four are in view at once. */
+.story { padding-block: clamp(52px, 12vw, 104px) clamp(44px, 10vw, 88px); }
+.story ol { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 14px; margin-top: 28px; }
+.story img { width: 100%; height: auto; aspect-ratio: 620 / 818; object-fit: cover; object-position: 0 15%; border-radius: clamp(18px, 5vw, 30px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 6px 14px 24px rgb(0 0 0 / 0.5); }
+.time { margin-top: 14px; font-size: clamp(1.875rem, 8.6vw, 2.5rem); font-weight: 700; font-stretch: 85%; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.story h3 { margin-top: 4px; font-size: clamp(1.0625rem, 4.7vw, 1.375rem); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.note { max-width: 62ch; margin-top: 30px; font-size: 1rem; line-height: 1.45; color: var(--color-paper-quiet); text-wrap: pretty; }
 .proof { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 6px; }
 .proof a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 
-/* The honest part, on paper. */
-.plain { padding-block: clamp(56px, 12vw, 112px); display: grid; gap: 56px; color: var(--color-ink); background: #f3ead8; }
-.plain h2 { font-size: clamp(2rem, 9vw, 3.25rem); }
-.plain p, .plain li { font-size: clamp(1.125rem, 4.8vw, 1.3125rem); line-height: 1.42; text-wrap: pretty; }
-.plain p { margin-top: 16px; }
-.plain ul { margin-top: 16px; }
-.plain li { padding-block: 13px; border-top: 1px solid rgb(20 16 10 / 0.22); }
+/* Privacy, on paper: a piece of the counter's surface is set into it, and it shows what each of them can tell. */
+.plain { padding-block: clamp(52px, 12vw, 112px); display: grid; gap: 26px; color: var(--color-ink); background: #f3ead8; }
+.page .plain :is(a, input):focus-visible { outline-color: var(--color-ink); }
+.intro p, .limits :is(p, li) { font-size: clamp(1.125rem, 4.8vw, 1.3125rem); line-height: 1.4; text-wrap: pretty; }
+.intro p { margin-top: 16px; }
+.who { display: grid; gap: 16px; min-width: 0; }
+.viewers { display: grid; grid-template-columns: 1fr 1.2fr 0.8fr; min-width: 0; padding: 4px; border-radius: 99px; background: rgb(20 16 10 / 0.1); }
+.viewers label { position: relative; }
+.viewers input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.viewers span { display: grid; place-items: center; min-height: 46px; padding: 0 6px; border-radius: 99px; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; transition: background 140ms ease-out, color 140ms ease-out; }
+.viewers input:checked + span { color: var(--color-paper); background: #211a10; box-shadow: 1px 3px 7px -1px rgb(60 40 10 / 0.6); }
+.viewers input:focus-visible + span { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.seen { position: relative; aspect-ratio: 1000 / 1060; width: 100%; max-width: 480px; }
+.seen img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: clamp(24px, 7vw, 40px); transition: opacity 160ms ease-out; }
+.seen img:first-child { box-shadow: 12px 22px 34px -12px rgb(60 40 10 / 0.6); }
+.seen [data-hidden] { opacity: 0; }
+.learn { min-width: 0; }
+.says { font-size: clamp(1.75rem, 7.8vw, 2.75rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+.learn dl { margin-top: 12px; }
+.learn dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 12px; padding-block: 9px; border-top: 1px solid rgb(20 16 10 / 0.2); }
+.learn dt { font-size: 1.0625rem; color: #4a4235; }
+.learn dd { font-size: 1.125rem; font-weight: 600; }
+.learn dd[data-locked] { overflow: hidden; font: 500 1rem ui-monospace, Menlo, monospace; letter-spacing: 0.04em; white-space: nowrap; color: #6d6350; }
+.limits { margin-top: 18px; }
+.limits h3 { font-size: clamp(1.5rem, 6.6vw, 2rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+.limits ul { margin-top: 12px; }
+.limits li { padding-block: 10px; border-top: 1px solid rgb(20 16 10 / 0.2); }
+.limits p { padding-top: 14px; border-top: 1px solid rgb(20 16 10 / 0.2); }
 
 .foot svg { flex: none; height: 22px; }
 .foot { display: flex; align-items: center; gap: 12px; padding-block: 22px 30px; font-size: 1rem; color: var(--color-paper-quiet); background: #0d1112; }
@@ -138,29 +126,25 @@
   .buttons.buttons { width: min(100%, 460px); }
 }
 
+@media (min-width: 640px) { .story ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 40px); } }
 @media (min-width: 900px) {
-  .who, .story, .plain, .foot { --pad: clamp(20px, 3.4vw, 56px); }
-  :is(.who, .story) h2 { font-size: clamp(3rem, 5.6vw, 6rem); }
-  .who { min-height: 100svh; padding-block: clamp(56px, 8.6svh, 104px); grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 4vw; row-gap: 26px; }
-  .who h2 { grid-area: 1 / 1; }
-  .viewers { grid-area: 2 / 1; align-content: start; }
-  .learn { grid-area: 3 / 1; align-self: end; max-width: 620px; }
-  .lock { grid-area: 1 / 2 / 4 / 3; height: auto; min-height: 620px; margin-inline: 0; border-radius: 34px; }
-  /* Large enough that what is locked always runs past the edge: it never looks like it has been read to the end. */
-  .lock > p { inset: 30px 34px; font-size: 4.4cqmin; }
-  .lock img { height: min(92%, 40vw); }
-  .learn dl > div { grid-template-columns: 9.5rem minmax(0, 1fr); min-height: 52px; }
-  .learn dt { font-size: 1.125rem; }
-  .learn dd { font-size: 1.3125rem; }
-  .learn dd[data-locked] { font-size: 1.125rem; }
-  .viewers span { font-size: 1.125rem; }
-  /* Both keep room for two lines, so nothing moves when another viewer says less. */
-  .says { display: grid; align-content: end; min-height: 2.08em; font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
-  .because { min-height: 2.7em; }
-  .lock > div { --stud: 11px; }
-  .story ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); overflow: visible; margin-top: 48px; }
-  .time { font-size: clamp(2.75rem, 4.4vw, 4.5rem); }
-  .plain { grid-template-columns: 1fr 1fr; gap: 6vw; }
+  .story, .plain, .foot { --pad: clamp(20px, 3.4vw, 56px); }
+  :is(.story, .plain) h2 { font-size: clamp(3rem, 5.6vw, 6rem); }
+  .story ol { margin-top: 48px; }
+  .time { margin-top: 22px; font-size: clamp(2.5rem, 4vw, 4.25rem); }
+  .story h3 { font-size: clamp(1.25rem, 1.7vw, 1.75rem); }
+  /* The picture stands on the right the whole way down. Everything said about it is on the left. */
+  .plain { grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 6vw; row-gap: 30px; }
+  .intro { grid-area: 1 / 1; max-width: 640px; }
+  .intro p { font-size: clamp(1.25rem, 1.7vw, 1.625rem); }
+  .who { display: contents; }
+  .viewers { grid-area: 1 / 2; align-self: end; justify-self: end; width: 100%; max-width: 590px; }
+  .seen { grid-area: 2 / 2 / 4 / 3; max-width: 590px; justify-self: end; }
+  .learn { grid-area: 2 / 1; max-width: 640px; }
+  .limits { grid-area: 3 / 1; max-width: 640px; margin-top: 12px; }
+  .viewers span { font-size: 1.1875rem; min-height: 52px; }
+  .learn dl > div { grid-template-columns: 9rem minmax(0, 1fr); }
+  .says { font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
 }
 @media (prefers-reduced-motion: no-preference) { html:has(.page) { scroll-behavior: smooth; } }
 /* The smallest phones: the surface grows instead of squeezing. The page scrolls, so nothing is lost. */
