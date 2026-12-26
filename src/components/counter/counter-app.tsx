@@ -43,10 +43,11 @@ function useCounter() {
       const { boot, keep, linkOf, pairing } = await import("@/lib/counter/boot");
       const found = await pairing(location.hash);
       if (over) return;
-      // By now everything this page is made of has been loaded.
-      void keepOffline("/counter").catch(() => false);
       if (found.kind === "none") return setBefore(isApple() && isApp() ? UNPAIRED_APP : UNPAIRED);
       if (found.kind === "bad") return setBefore(BAD_PAIRING);
+      // By now everything this page is made of has been loaded. Only a shop's counter has to open without internet, and
+      // saving a hundred pictures for anybody else would hold up the practice sale they came for.
+      void keepOffline("/counter").catch(() => false);
       let paired = found.kind === "paired" ? found.pairing : found.kept;
       if (found.kind === "taken") {
         setBefore(taken(found.kept.name, found.fresh.name));
