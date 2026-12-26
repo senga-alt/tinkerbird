@@ -1,0 +1,39 @@
+{
+  "what": "All 26 payments our own test counters were sent on 25 December 2026: 0.42 USDT in total, our own money.",
+  "check": "Run `pnpm proof` in the repository. It reads each one from BNB Chain, looks for the shop, and needs no key of yours.",
+  "keys": "A counter's code holds its address and its listening key. These are published on purpose: they open the payments below and can't spend them. Nobody uses these counters any more, so never pay one.",
+  "seconds": "From our own log. In the program test: from handing the payment to AnomaPay until the counter had opened it. In the app test: from the customer's Pay until the counter turned green, which also waits for a final block; the first of those three was timed only roughly. The script test checked that a sale's secret arrives unchanged, and no counter was listening.",
+  "counters": [
+    { "name": "Test counter 1", "code": "1.1.s47-K0zOdMyPbnSDimhMkka7qUdk5Sdfn6WbxY5G9nY.3ovRYyvUP4MsuN2uHjABbCdaGaD5RvXKvUgtAcrYtHFjcpqRpYcweCCGWoWG1rnrx3Pecs1p8HjCDfFjHq8Jtuq6ubCfJU8X27fxDFkc5ocpHEETyVR3zWiF6LPqQTHK14fJ45TA3qPbEneWei15sC9CA79itaNKcTirKSsPkEwaYeZnfFp31S9F.VGVzdCBjb3VudGVyIDE" },
+    { "name": "Test counter 2", "code": "1.2.zcl35CwqzRRlpVAtcIHkTjqyV-6bvAAl2J8cvybjoXo.3ovRYyvUP4MsuN2uHjABbCdaGaD5RvXKvUgtAcrYtHFjcpJ95ekTk333qS2dgXppgE53Mk3tVGxBSCzc1Xyv6uWTGuKZv4A1GAbFVHxJuYbBcY4EySXERbC65eCXRZqopXHpCLhLvPEuQAwzCg1BVSvcJDQaCNY7dJWPk5t6vc9MsoN2uyt4ASfZ.VGVzdCBjb3VudGVyIDI" },
+    { "name": "Front counter", "code": "1.1.P9r54HBYkCgZs6IIRgKfNWn8mG4bAP66pGUAY5sBBZU.4QHbP7bU9UpLFrMDv3w4oBUzpe2fLxkgWFwivk9R3n5NTobxgseypBdkpY4w7MuiXeExKGGcanKZi24fW126ej4U1yx9Uw2aVUv8NyuH1Pc1cf2cyfiyYjYYewfMkjY84i7GNpgvc7x5MYhctcq5cB9xg6kER6w1vSqpuvTignSTWTLPQ93UWWPp.RnJvbnQgY291bnRlcg" }
+  ],
+  "payments": [
+    { "tx": "0x32d6ff8d3a9b288b24274f5d729a06b5214a7ea1d41fec7d7a8465b884ad73d0", "counter": "Test counter 1", "usdt": 0.05, "seconds": 12.1, "test": "program" },
+    { "tx": "0xdc1d895158eec1bf53f751746585484614c196962b456eec9a94454fddd33539", "counter": "Test counter 1", "usdt": 0.01, "seconds": 12.4, "test": "program" },
+    { "tx": "0x6487c8c6bb700c0deab2073b8a2466d6a9d92bbc5760435b5b01e4ca488ef51e", "counter": "Test counter 2", "usdt": 0.01, "seconds": 13, "test": "program" },
+    { "tx": "0x8d26f49b01963c042c1262d8e2683ea8e805ffb775c60332355d3e3809219963", "counter": "Test counter 1", "usdt": 0.01, "seconds": 14.8, "test": "program" },
+    { "tx": "0x929d0aef65332acd95f160a8b9ed6116bbef1585878f2c1abd0d7429a02636b3", "counter": "Test counter 2", "usdt": 0.01, "seconds": 12.7, "test": "program" },
+    { "tx": "0x278ff3c8f0a3623d7c4908b6c81bc6be2047bf0590f9c94de28a810d11274a21", "counter": "Test counter 1", "usdt": 0.01, "seconds": 15.5, "test": "program" },
+    { "tx": "0x93ebb78544da6216f91f78d713c98711c1cf0a15de71ffd2b488144953c54e90", "counter": "Test counter 1", "usdt": 0.01, "seconds": 14.4, "test": "program" },
+    { "tx": "0x7363514b6ddce46a6cfa76b2edc9c6fbd3e02822b5bc210d411151d9cce94730", "counter": "Test counter 2", "usdt": 0.01, "seconds": 20.3, "test": "program" },
+    { "tx": "0x3ead965f7540c79be628c57ab5abdd3aece58d0255cf14531453adc7ff1d5ea7", "counter": "Test counter 1", "usdt": 0.01, "seconds": 24.3, "test": "program" },
+    { "tx": "0xc9be5ca21df65469cd05ffb676a4ef24b1a73745271fa60591538245dbbd249a", "counter": "Test counter 2", "usdt": 0.01, "seconds": 24.9, "test": "program" },
+    { "tx": "0xcdb649744a59d65442e1b8bb802c07c34c837cc60ed209b43bd0a5a173faf576", "counter": "Test counter 2", "usdt": 0.01, "seconds": 30.7, "test": "program" },
+    { "tx": "0xe2ab97822a42dbed01772f29c50df9390f776df88aa7e4ba7d47dc8f9670ced8", "counter": "Test counter 2", "usdt": 0.01, "seconds": 37.4, "test": "program" },
+    { "tx": "0x68720cb6e7c8ce144cdd1d0c95b1f754b436c61eb5cfde931ecea6ab8cf3c8a9", "counter": "Test counter 1", "usdt": 0.01, "seconds": 14.9, "test": "program" },
+    { "tx": "0x4cc75b7f1891c58c05a9995be84888411c620178b29c071af96f8b898b265395", "counter": "Test counter 2", "usdt": 0.01, "seconds": 19.3, "test": "program" },
+    { "tx": "0xfe76f1ed3c483f4ec5eeadb8b39d4685b667d2b3e730c681c233c74d578e3aa9", "counter": "Test counter 1", "usdt": 0.01, "seconds": 22, "test": "program" },
+    { "tx": "0xb0e2df42aff4932571bda6f86ced1102c19b4f4f62774eeb08f9ac3db9accb5c", "counter": "Test counter 1", "usdt": 0.01, "seconds": 25.8, "test": "program" },
+    { "tx": "0x1269e2904db7f0080ac2aafa2dc188622f9334d1dda886ee0244ccda8486cd9c", "counter": "Test counter 2", "usdt": 0.01, "seconds": 26.7, "test": "program" },
+    { "tx": "0x1dbcda0f8ea8092cca7b05de50101b1d60d3ee860c822681878e50baa81d0ad4", "counter": "Test counter 2", "usdt": 0.01, "seconds": 14.5, "test": "program" },
+    { "tx": "0x43d69eb6e10e5bdcf23fcced46b8c7fa0134fea6926ee978a1513c0800455f49", "counter": "Test counter 1", "usdt": 0.01, "seconds": 18.5, "test": "program" },
+    { "tx": "0xb05f02a39e1c618bd4682a181b304ed471552063fb2fddca1a7f1e88c105de69", "counter": "Test counter 2", "usdt": 0.01, "seconds": 21.3, "test": "program" },
+    { "tx": "0x30437a8188e32c587a883cd68c149fb89fd8968c352b68ed4bf874e88d929c93", "counter": "Test counter 2", "usdt": 0.01, "seconds": 25.3, "test": "program" },
+    { "tx": "0xe533ecbeb429ad4ccf4b01846f280062cd973d8561070548fb1f546915f4fa72", "counter": "Test counter 1", "usdt": 0.01, "seconds": 27.1, "test": "program" },
+    { "tx": "0x9957aefacc5d4eb7400a426c92a62a67700e5553e086321ca191706318983a30", "counter": "Test counter 2", "usdt": 0.01, "seconds": null, "test": "script" },
+    { "tx": "0x930e7a8d4c73cfda14a5230caef6160e8819a9ca13042101ff12201e0e087205", "counter": "Test counter 1", "usdt": 0.05, "seconds": 15, "test": "app" },
+    { "tx": "0xdfb063d36a65623b0b3347d3dae41dba086c5542d4deaf93873d04e7cb327314", "counter": "Test counter 1", "usdt": 0.05, "seconds": 19.6, "test": "app" },
+    { "tx": "0x787b0180e2feb394c173fbfc6ac4e3bbed76a86f1fff559becda9625c21b76ff", "counter": "Front counter", "usdt": 0.05, "seconds": 20, "test": "app" }
+  ]
+}
