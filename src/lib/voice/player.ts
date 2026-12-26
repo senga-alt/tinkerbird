@@ -1,4 +1,5 @@
 import { pauseBetween } from "./say";
+import { isSound, SOUNDS } from "./words";
 
 type Clip = { file: string; text: string; seconds: number };
 type Manifest = { clips: Clip[] };
@@ -6,7 +7,8 @@ type Manifest = { clips: Clip[] };
 /** How a sentence was spoken. "failed" means the phone made no sound we know of. */
 export type Spoken = "clips" | "speech" | "failed";
 
-const CACHE = "voice-en-2";
+/** Goes up whenever a recording is added or changed, or phones would keep the old list. */
+const CACHE = "voice-en-3";
 const AT_ONCE = 6;
 /** Below this a sample counts as quiet: about -46 dB. */
 const QUIET = 0.005;
@@ -107,7 +109,7 @@ export class VoicePlayer {
     } catch {
       return false;
     }
-    const names = ["call", ...this.texts.keys()];
+    const names = [...SOUNDS, ...this.texts.keys()];
     let next = 0;
     let done = 0;
     const worker = async () => {
@@ -119,12 +121,14 @@ export class VoicePlayer {
       }
     };
     await Promise.all(Array.from({ length: AT_ONCE }, worker));
+    // Recordings from before the last change only take up space.
+    if ("caches" in globalThis) for (const name of await caches.keys().catch(() => [])) if (name.startsWith("voice-") && name !== CACHE) void caches.delete(name);
     return done === names.length;
   }
 
   /**
    * Says one sentence. Sentences wait their turn, so two sales never talk over each other.
-   * Put "call" first for the tink-tink. Pass `text` from `phrase()` so the fallback can read it.
+   * Put "call" or "wait" first for the sound before the words. Pass `text` from `phrase()` so the fallback can read it.
    * `from` is the moment to start, on the `performance.now()` clock, so the chime can meet the object as it lands.
    */
   say(clips: readonly string[], text?: string, from = 0): Promise<Spoken> {
@@ -134,7 +138,7 @@ export class VoicePlayer {
   }
 
   private async speak(clips: readonly string[], text: string | undefined, from: number): Promise<Spoken> {
-    const words = clips.filter((clip) => clip !== "call");
+    const words = clips.filter((clip) => !isSound(clip));
     if (words.length > 0 || (clips.length > 0 && !text)) {
       if (await this.playClips(clips, from).catch(() => false)) return "clips";
     } else if (clips.length > 0) {
@@ -193,7 +197,7 @@ export class VoicePlayer {
   private async fetchClip(name: string): Promise<ArrayBuffer> {
     const known = this.bytes.get(name);
     if (known) return known;
-    const bytes = await this.load(name === "call" ? "call.m4a" : `en/${name}.m4a`);
+    const bytes = await this.load(isSound(name) ? `${name}.m4a` : `en/${name}.m4a`);
     this.bytes.set(name, bytes);
     return bytes;
   }

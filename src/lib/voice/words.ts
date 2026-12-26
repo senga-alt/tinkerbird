@@ -14,6 +14,8 @@ export const isSaleWord = (word: string): word is SaleWord => (SALE_WORDS as rea
 
 /** Recorded lines for everything that isn't a plain "paid". */
 export const LINES = {
+  "not-paid": "not paid",
+  "other-phone": "not for this phone",
   "still-to-pay": "still to pay",
   "now-paid": "now paid",
   extra: "extra",
@@ -24,3 +26,7 @@ export const LINES = {
   "cant-hear": "I can't hear right now",
 } as const;
 export type Line = keyof typeof LINES;
+
+/** Two sounds that come before the words. The rising one means a sale is paid. The falling one means look at the screen first. */
+export const SOUNDS = ["call", "wait"] as const;
+export const isSound = (clip: string) => (SOUNDS as readonly string[]).includes(clip);

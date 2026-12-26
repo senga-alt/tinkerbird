@@ -1273,6 +1273,16 @@
 "file": "cant-hear.m4a",
 "text": "I can't hear right now",
 "seconds": 1.202
+},
+{
+"file": "not-paid.m4a",
+"text": "not paid",
+"seconds": 0.768
+},
+{
+"file": "other-phone.m4a",
+"text": "not for this phone",
+"seconds": 1.082
 }
 ]
 }
