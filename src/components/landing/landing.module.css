@@ -32,8 +32,8 @@
 .tricks button {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 22px; border-radius: 99px; text-align: start;
   font-size: clamp(1.125rem, 5cqw, 1.35rem); font-weight: 600; color: var(--color-paper);
-  background: linear-gradient(color-mix(in oklab, var(--color-key) 90%, white), color-mix(in oklab, var(--color-key) 84%, black));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 3px 10px 20px -4px rgb(0 0 0 / 0.55), 1px 3px 5px rgb(0 0 0 / 0.55);
+  background: var(--color-key);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 4px 9px 16px -6px rgb(0 0 0 / 0.55), 1px 2px 3px rgb(0 0 0 / 0.55);
   transition: translate 110ms ease-out, filter 110ms ease-out;
 }
 .tricks button:not(:disabled):active { translate: 1px 3px; }
@@ -77,8 +77,8 @@
 .viewers legend { margin-bottom: 12px; font-size: 1.125rem; font-weight: 500; color: var(--color-paper-quiet); }
 .viewers label { position: relative; }
 .viewers input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.viewers span { display: grid; place-items: center; min-height: 48px; padding: 0 17px; border-radius: 99px; font-size: 1.0625rem; font-weight: 600; background: linear-gradient(color-mix(in oklab, var(--color-key) 90%, white), color-mix(in oklab, var(--color-key) 84%, black)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 1px 3px 5px rgb(0 0 0 / 0.5); }
-.viewers input:checked + span { color: var(--color-ink); background: linear-gradient(#fbf4e6, #dcd2bd); }
+.viewers span { display: grid; place-items: center; min-height: 48px; padding: 0 17px; border-radius: 99px; font-size: 1.0625rem; font-weight: 600; background: var(--color-key); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 1px 2px 3px rgb(0 0 0 / 0.5); }
+.viewers input:checked + span { color: var(--color-ink); background: #f6ecd8; }
 .viewers input:focus-visible + span { outline: 3px solid var(--color-paper); outline-offset: 3px; }
 .lock { container: lock / size; position: relative; height: min(78vw, 400px); margin-inline: calc(-1 * var(--pad)); overflow: hidden; background: #0b0f10; box-shadow: inset 0 14px 30px -12px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.1); }
 .lock > p { position: absolute; inset: 14px var(--pad); overflow: hidden; font: 500 clamp(0.9375rem, 4vw, 1.25rem)/1.62 ui-monospace, Menlo, monospace; letter-spacing: 0.04em; overflow-wrap: anywhere; color: #808d8d; user-select: none; }

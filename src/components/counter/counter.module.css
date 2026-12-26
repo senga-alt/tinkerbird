@@ -88,23 +88,23 @@
 .buttons:empty { display: none; }
 .buttons :is(button, a), .keypad button {
   --face: var(--color-key);
-  --edge: rgb(255 255 255 / 0.16);
+  --edge: rgb(255 255 255 / 0.09);
   position: relative;
   flex: 1; min-height: clamp(50px, 8.4cqh, 72px); padding: 0 12px; border-radius: 99px;
   font-size: clamp(1.125rem, 5.2cqw, 1.45rem); font-weight: 600; line-height: 1.1;
   color: var(--color-paper);
-  background: linear-gradient(color-mix(in oklab, var(--face) 90%, white), color-mix(in oklab, var(--face) 84%, black));
-  box-shadow: inset 0 1px 0 var(--edge), inset 0 -2px 3px rgb(0 0 0 / 0.18), 3px 10px 20px -4px var(--lift), 1px 3px 5px var(--lift);
+  background: linear-gradient(color-mix(in oklab, var(--face) 98%, white), color-mix(in oklab, var(--face) 97%, black));
+  box-shadow: inset 0 1px 0 var(--edge), 4px 9px 16px -6px var(--lift), 1px 2px 3px var(--lift);
   transition: translate 110ms ease-out, box-shadow 110ms ease-out, filter 110ms ease-out;
   touch-action: manipulation;
 }
-.buttons .main { flex: 1.35; --face: #f6ecd8; --edge: #fff; color: var(--color-ink); }
+.buttons .main { flex: 1.35; --face: #f6ecd8; --edge: rgb(255 255 255 / 0.6); color: var(--color-ink); }
 .shell[data-ground="stop"] .main { --face: #2b1e0e; --edge: rgb(255 255 255 / 0.2); color: var(--color-paper); }
 .shell[data-ground="stop"] .other { --face: #ffdc9f; --edge: #fff; color: var(--color-ink); }
 .shell[data-ground="deaf"] .other { --face: #8d2c1e; }
 .buttons :is(button:not(:disabled), a):active, .keypad button:active {
   translate: 1px 3px;
-  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.3), 0 1px 2px var(--lift);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.3), 0 0 1px var(--lift);
 }
 .buttons button:disabled { background: none; color: var(--quiet); box-shadow: inset 0 0 0 2px var(--color-border); cursor: default; }
 .shell[data-ground="stop"] .buttons button:disabled { box-shadow: inset 0 0 0 2px var(--color-ink); color: var(--color-ink); }
