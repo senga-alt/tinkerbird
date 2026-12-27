@@ -24,7 +24,24 @@ export const metadata: Metadata = { appleWebApp: { capable: true, title: "Tinker
 export default function Home() {
   return (
     <main className={css.page}>
-      <CounterDemo />
+      <CounterDemo>
+        <section className={css.plain} aria-labelledby="who">
+          <div className={css.intro}>
+            <h2 id="who">Who sees what?</h2>
+            <p>AnomaPay locks each payment, and keeps hearing apart from spending. That’s why a counter can hold a key that only listens.</p>
+          </div>
+          <WhoSees locked={lockedText(100)} />
+          <div className={css.limits}>
+            <h3>What it doesn’t hide</h3>
+            <ul>
+              <li>Who paid, and how much, from an ordinary wallet.</li>
+              <li>The payment from AnomaPay’s own server.</li>
+              <li>A link to you, if you cash out right after a sale.</li>
+            </ul>
+            <p>It isn’t instant. Half of 22 test payments were heard within 19.8 seconds, and the slowest took 37.4.</p>
+          </div>
+        </section>
+      </CounterDemo>
       <section className={css.story} aria-labelledby="story">
         <h2 id="story">Ten cents, all the way.</h2>
         <ol>
@@ -38,22 +55,6 @@ export default function Home() {
         </ol>
         <p className={css.note}>One real sale between two phones, 26 December 2026, timed from the customer’s signature. The screens are recordings, the shop around them is drawn, and we made the fake. AnomaPay kept 0.013628 USDT when we cashed out.</p>
         <p className={css.proof}><a href={PAID} target="_blank" rel="noreferrer">See the payment</a> <a href={CASHED} target="_blank" rel="noreferrer">See the cash-out</a></p>
-      </section>
-      <section className={css.plain} aria-labelledby="who">
-        <div className={css.intro}>
-          <h2 id="who">Who sees what?</h2>
-          <p>AnomaPay locks each payment, and keeps hearing apart from spending. That’s why a counter can hold a key that only listens.</p>
-        </div>
-        <WhoSees locked={lockedText(100)} />
-        <div className={css.limits}>
-          <h3>What it doesn’t hide</h3>
-          <ul>
-            <li>Who paid, and how much, from an ordinary wallet.</li>
-            <li>The payment from AnomaPay’s own server.</li>
-            <li>A link to you, if you cash out right after a sale.</li>
-          </ul>
-          <p>It isn’t instant. Half of 22 test payments were heard within 19.8 seconds, and the slowest took 37.4.</p>
-        </div>
       </section>
       <Closing />
       <footer className={css.foot}><Mark /><p>Tinkerbird. Private USDT payments on BNB Chain, through AnomaPay.</p></footer>

@@ -16,7 +16,7 @@ export function Closing() {
         <div className={base.region} data-stud="region" aria-hidden="true" />
         <div className={base.stage} data-stud="hub" />
         <div className={base.words} data-stud="clear">
-          <h2 className={`${base.headline} ${css.claim}`}>Money should be heard, not seen.</h2>
+          <h2 className={`${base.headline} ${css.claim}`}>Hear when your USDT has really landed.</h2>
           <p className={base.message}>Open a shop on your own phone, then give any spare phone its code. No account, and no app to install.</p>
         </div>
         <div className={`${base.buttons} ${css.buttons}`} data-stud="clear"><Link className={base.other} href="/try">Try a sale</Link><Link className={base.main} href="/owner">Open your shop</Link></div>

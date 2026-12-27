@@ -6,8 +6,6 @@
 .page p a { text-decoration: underline max(1px, 0.06em); text-underline-offset: 0.22em; }
 .page :is(a, button):focus-visible { outline: 3px solid var(--color-paper); outline-offset: 3px; }
 .surface.surface { --counter-height: max(100svh, 640px); scroll-margin: 0; }
-/* The first screen fits a phone with the browser's bars showing, so its button is always in view. */
-.hero.surface { --counter-height: max(100svh, 520px); }
 .fool.surface { --counter-height: max(100svh, 668px); }
 @media (max-aspect-ratio: 1/1) { .closing.surface { --counter-height: max(82svh, 540px); } }
 .surface.surface > div { user-select: text; -webkit-user-select: text; }
@@ -22,12 +20,9 @@
 
 .claim.claim { max-width: 12ch; font-size: clamp(2.375rem, min(12.6cqw, 7cqh), 3.75rem); line-height: 0.98; }
 .claim[data-small] { font-size: clamp(2.125rem, min(11.4cqw, 6.2cqh), 3.75rem); }
-.hero p { max-width: 34ch; }
-.hero p + p { max-width: 42ch; }
 /* The words keep their height, so what is held up above them doesn't jump when they change. */
 .fool .claim { max-width: none; }
 .fool h2 + p { min-height: 3.72em; }
-.hero p a { white-space: nowrap; font-weight: 600; }
 .buttons.buttons { margin-top: clamp(4px, 1.2cqh, 14px); }
 .buttons.buttons a { display: grid; place-items: center; text-decoration: none; text-align: center; }
 
