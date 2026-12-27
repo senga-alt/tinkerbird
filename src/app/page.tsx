@@ -37,8 +37,9 @@ export default function Home() {
               <li>Who paid, and how much, from an ordinary wallet.</li>
               <li>The payment from AnomaPay’s own server.</li>
               <li>A link to you, if you cash out right after a sale.</li>
+              <li>A small crowd. The fewer shops use AnomaPay, the easier it is to guess.</li>
             </ul>
-            <p>It isn’t instant. Half of 22 test payments were heard within 19.8 seconds, and the slowest took 37.4.</p>
+            <p>It isn’t instant. Half of 22 test payments were heard within 19.8 seconds, and the slowest took 37.4. In the first sale between two phones, scanning, choosing the wallet and approving took 69 seconds before that.</p>
           </div>
         </section>
       </CounterDemo>
