@@ -1,4 +1,4 @@
-<a href="https://tinkerbird.vercel.app"><img src="src/app/opengraph-image.jpg" width="1200" alt="Tinkerbird, for shops on AnomaPay. Hear when your USDT has really landed. A ukulele lies on a green surface of small studs, with a ring of light around it."></a>
+<a href="https://tinkerbird.vercel.app"><img src=".github/counter.jpg" width="1000" alt="The same shop counter twice. Not yet: the phone shows 0.05 USDT and a code to scan, waiting for the USDT. Then the phone and the room turn green, and it says: Five cents. Ukulele. Paid and final."></a>
 
 # Tinkerbird
 
