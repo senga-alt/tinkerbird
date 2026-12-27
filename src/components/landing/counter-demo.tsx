@@ -101,7 +101,7 @@ export function CounterDemo({ children }: { children: ReactNode }) {
   // The kit is large. It is fetched once the page is quiet, so the first tap doesn't wait for it.
   useEffect(() => {
     const player = (voice.current ??= new VoicePlayer());
-    const load = () => { void kit(); void drawn(); void player.ready(["call", "5-cents", "ukulele"]); };
+    const load = () => { kit().catch(() => {}); void drawn(); void player.ready(["call", "5-cents", "ukulele"]); };
     player.warm();
     const timer = setTimeout(load, 2500);
     return () => { clearTimeout(timer); turn.current = -1; };

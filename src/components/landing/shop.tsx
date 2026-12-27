@@ -1,10 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { tilt, type Corners } from "@/lib/tilt";
 import css from "./shop.module.css";
-import type { Moment, Shown } from "./shop-screen";
+import type { Moment, Shown, ShopScreen } from "./shop-screen";
 import tallOpenLarge from "./shop/tall-open-1600.webp";
 import tallOpen from "./shop/tall-open-900.webp";
 import tallPaidLarge from "./shop/tall-paid-1600.webp";
@@ -15,8 +14,6 @@ import wideOpenLarge from "./shop/wide-open-2560.webp";
 import widePaid from "./shop/wide-paid-1440.webp";
 import widePaidLarge from "./shop/wide-paid-2560.webp";
 import wideStill from "./shop/wide-still.webp";
-
-const ShopScreen = dynamic(() => import("./shop-screen"), { ssr: false });
 
 /** The same line as in shop.module.css. */
 const WIDE = "(min-width: 640px) and (min-aspect-ratio: 5/4)";
@@ -51,6 +48,7 @@ function Room({ files, className, on, first }: { files: typeof OPEN; className?:
 export function Shop({ moment, paid, hushed, level }: { moment: Moment; paid: Shown | null; /** The room goes quiet while it checks. */ hushed: boolean; level: () => number }) {
   const scene = useRef<HTMLDivElement>(null), glow = useRef<HTMLElement>(null);
   const [glass, setGlass] = useState<string | null>(null);
+  const [Screen, setScreen] = useState<typeof ShopScreen | null>(null);
   const lit = moment === "heard";
 
   // The picture is drawn first. The counter starts a moment later, over a still of itself.
@@ -63,6 +61,15 @@ export function Shop({ moment, paid, hushed, level }: { moment: Moment; paid: Sh
     }, 250);
     return () => { clearTimeout(start); watch?.disconnect(); };
   }, []);
+
+  // A bad connection may lose the counter's file. The page stands without it, and every new moment asks for it again.
+  const started = glass !== null, missing = Screen === null;
+  useEffect(() => {
+    if (!started || !missing) return;
+    let over = false;
+    import("./shop-screen").then((file) => over || setScreen(() => file.ShopScreen), () => {});
+    return () => { over = true; };
+  }, [started, missing, moment]);
 
   // The light on the table swells with the voice.
   useEffect(() => {
@@ -82,10 +89,10 @@ export function Shop({ moment, paid, hushed, level }: { moment: Moment; paid: Sh
   return (
     <div className={css.stage} aria-hidden="true" inert>
       <div ref={scene} className={css.scene}>
-        <picture className={css.still}>
+        <picture className={css.still} hidden={missing && moment !== "waiting"}>
           <source media={WIDE} srcSet={wideStill.src} /><img src={tallStill.src} alt="" fetchPriority="high" />
         </picture>
-        {glass && <div className={css.glass} style={{ ...PHONE, transform: glass, "--counter-height": `${PHONE.height}px` } as CSSProperties}><ShopScreen moment={moment} paid={paid} level={level} /></div>}
+        {glass && Screen && <div className={css.glass} style={{ ...PHONE, transform: glass, "--counter-height": `${PHONE.height}px` } as CSSProperties}><Screen moment={moment} paid={paid} level={level} /></div>}
         <Room first files={OPEN} />
         {glass && <Room className={css.paid} on={lit} files={PAID} />}
         <i ref={glow} className={css.glow} />

@@ -28,7 +28,7 @@ function known(moment: Moment, paid: Shown | null, now: number): Snapshot {
 }
 
 /** The real counter's screen, for the phone in the picture. Nobody can press it there. */
-export default function ShopScreen({ moment, paid, level }: Props) {
+export function ShopScreen({ moment, paid, level }: Props) {
   const [opened] = useState(() => Date.now()), now = paid?.at ?? opened;
   const view = useMemo(() => viewOf(known(moment, paid, now), { typing: null, asking: false }, now), [moment, paid, now]);
   // Scanned with a real phone, the code opens the practice sale there. It never opens a payment.
