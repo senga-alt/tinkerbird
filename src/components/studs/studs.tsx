@@ -31,6 +31,19 @@ export type StudsProps = {
   level?: () => number;
 };
 
+/** The size of `host` as it is laid out, or as it is on screen. They differ where it stands tilted inside a picture. */
+const sizeOf = (host: HTMLElement) => ("shown" in host.dataset ? { width: host.offsetWidth, height: host.offsetHeight } : host.getBoundingClientRect());
+/** Where `el` is inside `host`, measured the same way. */
+const boxIn = (host: HTMLElement, el: HTMLElement): Box => {
+  if ("shown" in host.dataset) {
+    let x = 0, y = 0;
+    for (let at: HTMLElement | null = el; at && at !== host; at = at.offsetParent as HTMLElement | null) { x += at.offsetLeft; y += at.offsetTop; }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+  }
+  const frame = host.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height };
+};
+
 const LANDED: Record<string, true> = { paid: true };
 const readPalette = (host: HTMLElement, ground: string): Palette => {
   const style = getComputedStyle(host);
@@ -116,9 +129,9 @@ class Surface {
   private measure(now: boolean): void {
     const { props, host } = this;
     if (!props || !this.painter) return;
-    const frame = host.getBoundingClientRect();
+    const frame = sizeOf(host);
     if (frame.width === 0) return;
-    const boxOf = (el: Element): Box => { const r = el.getBoundingClientRect(); return { x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height }; };
+    const boxOf = (el: HTMLElement) => boxIn(host, el);
     const find = (name: string) => [...host.querySelectorAll<HTMLElement>(`[data-stud="${name}"]`)];
     const figureEl = props.figure === null ? undefined : find("figure")[0];
     const figure = figureEl ? { el: figureEl, style: getComputedStyle(figureEl), box: boxOf(figureEl) } : null;
@@ -219,7 +232,7 @@ class Surface {
         this.late = this.good = 0;
         this.slow += change;
         if (change > 0) this.trust *= 2;
-        const { width, height } = this.host.getBoundingClientRect();
+        const { width, height } = sizeOf(this.host);
         this.fit(width, height);
       }
     }

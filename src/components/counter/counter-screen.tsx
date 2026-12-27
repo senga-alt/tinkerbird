@@ -52,11 +52,14 @@ function Rows({ rows, onAction }: { rows: Row[]; onAction: (action: Action, at: 
   );
 }
 
-export type CounterScreenProps = { view: View; counter: string; code: string | null; onAction: (action: Action) => void; onKey: (key: string) => void; onSound: () => void; level?: () => number };
+export type CounterScreenProps = { view: View; counter: string; code: string | null; onAction: (action: Action) => void; onKey: (key: string) => void; onSound: () => void; level?: () => number;
+  /** Only to be looked at, inside a picture on another page. It leaves that page's focus, headings, colour and screen reader alone. */
+  shown?: boolean };
 
-export function CounterScreen({ view, counter, code, onAction, onKey, onSound, level }: CounterScreenProps) {
+export function CounterScreen({ view, counter, code, onAction, onKey, onSound, level, shown = false }: CounterScreenProps) {
   const { state, ground, amount, word, tag } = view;
-  const main = useRef<HTMLElement>(null);
+  const Main = shown ? "div" : "main", Name = shown ? "b" : "h1", Headline = shown ? "p" : "h2";
+  const main = useRef<HTMLDivElement>(null);
   const heldUntil = useRef(0);
   const tapped = useRef(false);
 
@@ -64,13 +67,14 @@ export function CounterScreen({ view, counter, code, onAction, onKey, onSound, l
     // A change nobody asked for must not turn a tap on "Cancel" into a tap on "Done".
     heldUntil.current = performance.now() + (tapped.current ? DOUBLE_MS : SETTLE_MS);
     tapped.current = false;
-    if (document.activeElement === document.body) main.current?.focus({ preventScroll: true });
-  }, [state, word, tag]);
+    if (!shown && document.activeElement === document.body) main.current?.focus({ preventScroll: true });
+  }, [state, word, tag, shown]);
 
   useEffect(() => {
+    if (shown) return;
     const top = getComputedStyle(document.documentElement).getPropertyValue(`--stud-${ground}-top`).trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", top);
-  }, [ground]);
+  }, [ground, shown]);
 
   const act = (action: Action, at: number) => {
     if (at < heldUntil.current) return;
@@ -84,12 +88,12 @@ export function CounterScreen({ view, counter, code, onAction, onKey, onSound, l
   const urgent = ["heard", "short", "extra", "late", "loose", "foreign", "deaf"].includes(state);
 
   return (
-    <div className={css.shell} data-hold={ground !== "asleep" || undefined} data-ground={ground} data-state={state} data-stage={view.stage} data-deaf={view.deaf || undefined}>
+    <div className={css.shell} data-hold={(ground !== "asleep" && !shown) || undefined} data-shown={shown || undefined} data-ground={ground} data-state={state} data-stage={view.stage} data-deaf={view.deaf || undefined}>
       <Studs scene={state} ground={ground} mood={MOODS[state] ?? "still"} figure={amount} sign={view.sign} part={view.part ?? 0} landing={state === "heard" ? tag : null} level={level} />
-      <main ref={main} tabIndex={-1} className={css.screen} aria-label={`${counter}, ${view.status}`}>
+      <Main ref={main} tabIndex={shown ? undefined : -1} className={css.screen} aria-label={`${counter}, ${view.status}`}>
         <div className={css.region} data-stud="region" aria-hidden="true" />
         <header className={css.head} data-stud="clear">
-          <Mark className={css.mark} /><h1>{counter}</h1>
+          <Mark className={css.mark} /><Name>{counter}</Name>
           {view.mute && <button type="button" className={css.muted} onClick={onSound}>Sound off</button>}
           <p>{view.status}{view.more > 0 && ` · ${view.more} more`}</p>
         </header>
@@ -124,7 +128,7 @@ export function CounterScreen({ view, counter, code, onAction, onKey, onSound, l
         <div className={css.words} data-stud="clear">
           {word && !view.headline && <p className={css.word}>{word}</p>}
           {word && view.headline && <p className={css.tag}>{word}</p>}
-          {view.headline && <h2 className={css.headline}>{view.headline}</h2>}
+          {view.headline && <Headline className={css.headline}>{view.headline}</Headline>}
           {view.message && <p className={css.message}>{view.message}</p>}
           {view.detail && <p className={css.detail}>{view.detail}</p>}
           {view.stage === "list" && view.rows.length > 0 && <Rows rows={view.rows} onAction={act} />}
@@ -134,8 +138,8 @@ export function CounterScreen({ view, counter, code, onAction, onKey, onSound, l
             {button.label}
           </button>
         ))}</div>
-      </main>
-      <p className={css.hidden} role="status" aria-live={urgent ? "assertive" : "polite"}>{state === "entry" ? "" : spoken}</p>
+      </Main>
+      {!shown && <p className={css.hidden} role="status" aria-live={urgent ? "assertive" : "polite"}>{state === "entry" ? "" : spoken}</p>}
     </div>
   );
 }
