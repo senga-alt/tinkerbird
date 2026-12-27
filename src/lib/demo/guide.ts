@@ -19,7 +19,7 @@ export function guide(state: State, { sold, owing }: { /** Whether a sale has be
     case "waiting": return owing
       ? { say: "Now pay what’s left.", hint: "The counter remembers what has landed.", ways: [{ label: "Pay the rest", do: "full", main: true }] }
       : { say: "Now you’re the customer.", hint: "A real one scans it with a wallet.", ways: [{ label: "Pay half", do: "part" }, { label: "Pay it all", do: "full", main: true }] };
-    case "checking": return { say: "It’s on its way.", hint: "Green waits for two node operators. Here they’re pretend.", ways: [] };
+    case "checking": return { say: "It’s on its way.", hint: "Green waits for two node operators. Here they’re pretend, and the wait is shortened.", ways: [] };
     case "heard": case "earlier": return { say: "That’s what your staff hears.", hint: "Tap Done for the next sale.", ways: [] };
     case "short": return { say: "Half isn’t paid.", hint: "It says so first, before any number.", ways: [] };
     case "deaf": return { say: "It says when it can’t hear.", hint: "Silence never passes for “not paid”.", ways: [{ label: "Bring it back", do: "plug", main: true }] };
