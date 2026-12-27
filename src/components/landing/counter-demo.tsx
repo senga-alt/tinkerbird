@@ -11,6 +11,7 @@ import { money } from "@/lib/money";
 import { picture, type Layer } from "@/lib/pictures";
 import { FALL_MS, type Mood } from "@/lib/studs/field";
 import { VoicePlayer } from "@/lib/voice/player";
+import { awake, Early } from "./early";
 import css from "./landing.module.css";
 import { useReady } from "./ready";
 import { Shop } from "./shop";
@@ -68,7 +69,7 @@ const MOMENTS: Record<Phase["at"], Moment> = { idle: "waiting", reading: "waitin
 /** The first screen, then whatever the page puts after it, then the counter to cheat. Both ends share one real payment. */
 export function CounterDemo({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>({ at: "idle" });
-  const voice = useRef<VoicePlayer | null>(null), turn = useRef(0), known = useRef<Promise<Payment> | null>(null);
+  const go = useRef<HTMLButtonElement>(null), voice = useRef<VoicePlayer | null>(null), turn = useRef(0), known = useRef<Promise<Payment> | null>(null);
   const level = useCallback(() => voice.current?.level() ?? 0, []);
   const real = useCallback(() => (known.current ??= kit().then(({ hearIt }) => hearIt()).catch((error) => { known.current = null; throw error; })), []);
 
@@ -96,6 +97,8 @@ export function CounterDemo({ children }: { children: ReactNode }) {
     } finally { clearTimeout(slow); }
   };
 
+  // Somebody on a slow connection may have pressed before this could hear it.
+  useEffect(() => { if (awake()) go.current?.click(); }, []);
   // From here the home screen gets the owner's page. An offer made now is kept for that page.
   useEffect(() => watchOffer("/owner").stop, []);
   // The kit is large. It is fetched once the page is quiet, so the first tap doesn't wait for it.
@@ -112,6 +115,7 @@ export function CounterDemo({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <Early />
       <section aria-label="Tinkerbird" className={shop.hero}>
         <div className={shop.room}>
           <header className={shop.head}><p><Mark />Tinkerbird</p><Link href="/owner">Open your shop</Link></header>
@@ -130,7 +134,7 @@ export function CounterDemo({ children }: { children: ReactNode }) {
             </div>
             <div className={shop.buttons}>
               {landed ? <><button type="button" onClick={() => void hear()}>Again</button><a className={shop.go} href="#who">Who sees what?</a></>
-                : <>{phase.at === "idle" && <Link href="/try">Try a sale</Link>}<button type="button" className={shop.go} disabled={step !== null} onClick={() => void hear()}>{step ? "Listening…" : phase.at === "failed" ? "Try again" : "Hear it"}</button></>}
+                : <>{phase.at === "idle" && <Link href="/try">Try a sale</Link>}<button ref={go} type="button" className={shop.go} data-hear="" suppressHydrationWarning disabled={step !== null} onClick={() => void hear()}>{step ? "Listening…" : phase.at === "failed" ? "Try again" : "Hear it"}</button></>}
             </div>
           </div>
         </div>

@@ -70,6 +70,8 @@
   transition: translate 110ms ease-out, filter 110ms ease-out; touch-action: manipulation;
 }
 .buttons .go { --face: #f3ead8; flex: 1.35; color: var(--color-ink); }
+/* Pressed before the page could act on it. It will. */
+.buttons [data-early] { opacity: 0.6; }
 .buttons :is(a, button:not(:disabled)):active { translate: 1px 3px; }
 .buttons button:disabled { color: var(--color-paper-quiet); background: none; box-shadow: inset 0 0 0 2px var(--color-border); cursor: default; }
 @media (hover: hover) { .buttons :is(a, button:not(:disabled)):hover { filter: brightness(1.08); } }
